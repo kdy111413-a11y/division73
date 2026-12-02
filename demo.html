@@ -144,8 +144,12 @@ async function loadAll(){
 }
 async function presence(on){const {error}=await db.rpc('set_factory_presence',{p_online:on});if(error)console.warn(error)}
 async function init(){
- const {data:{session:s}}=await db.auth.getSession();
- if(!s){$('connectionNotice').innerHTML='로그인이 필요합니다. <a href="/">로그인 화면으로 이동</a>';return}
+ const {data:{session:s},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!s){
+  user=null;
+  location.replace('/?login_required=1');
+  return;
+ }
  user=s.user;$('connectionNotice').textContent='● 서버 연결 중 · '+(user.email||'로그인 계정');
  try{
   await loadAll();await presence(true);
