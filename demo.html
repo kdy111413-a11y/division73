@@ -55,7 +55,16 @@ main{max-width:520px;padding:8px 12px 24px}
 .log-time{color:var(--gold);font-variant-numeric:tabular-nums}
 .log-desc{color:#dbe5e9}
 .log-desc span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+
+.loading-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(8,14,19,.97);backdrop-filter:blur(12px);text-align:center;padding:24px}
+.loading-overlay.show{display:flex}
+.loading-spinner{width:48px;height:48px;border:4px solid #435762;border-top-color:#e0ad58;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-size:21px;font-weight:900;color:#f4d18d}
+.loading-sub{font-size:13px;color:#a9bac3}
+.kick-btn{padding:7px 9px;border-radius:9px;background:#633d3a;color:#ffe4df;border:1px solid #9a625b;font-size:11px;white-space:nowrap}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script></head><body>
+<div id="loadingOverlay" class="loading-overlay" aria-live="polite"><div class="loading-spinner"></div><div class="loading-title" id="loadingTitle">접속 중...</div><div class="loading-sub" id="loadingSub">잠시만 기다려 주세요.</div></div>
 <header style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></div><button id="logout" class="secondary" style="padding:9px 12px;font-size:12px;white-space:nowrap">로그아웃</button></header>
 <div class="hud"><div class="hud-grid">
 <div class="hud-stat"><span>보유 자산</span><b id="credits">0 C</b></div>
@@ -107,6 +116,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString();
 let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,level=1,factoryLevel=1,xp=0,channel,finalizing=false;
 function say(s){$('msg').textContent=s}
+function showLoading(title,sub='잠시만 기다려 주세요.'){ $('loadingTitle').textContent=title; $('loadingSub').textContent=sub; $('loadingOverlay').classList.add('show'); }
+function hideLoading(){ $('loadingOverlay').classList.remove('show'); }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function duration(t){let n=Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function showPage(p){['mine','work','upgrade'].forEach(x=>$(x).classList.toggle('hidden',x!==p));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade']].forEach(([b,x])=>$(b).classList.toggle('active',x===p))}
@@ -119,10 +130,10 @@ function draw(){
 async function getProfileNames(ids){if(!ids.length)return {};const {data,error}=await db.from('profiles').select('user_id,username,player_level').in('user_id',ids);if(error)throw error;return Object.fromEntries(data.map(p=>[p.user_id,p]))}
 function drawWorkers(rows,names){
  $('workerCount').textContent=rows.length+' / 3';
- $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);return '<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">'+(st===1?'⚙️ 기어 + 🔩 볼트 결합 · 조립 단계 2/3':'🧩 부품 조립 준비 · 조립 단계 1/3')+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div class="worker-time" data-start="'+s.started_at+'">'+duration(s.started_at)+'<small>근무 경과</small></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
+ $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);return '<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">'+(st===1?'⚙️ 기어 + 🔩 볼트 결합 · 조립 단계 2/3':'🧩 부품 조립 준비 · 조립 단계 1/3')+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div style="text-align:right"><div class="worker-time" data-start="'+s.started_at+'">'+duration(s.started_at)+'<small>근무 경과</small></div><button class="kick-btn" data-kick="'+s.id+'">추방</button></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
 }
 function drawLogs(rows,names){
- $('entryLogs').innerHTML=rows.length?rows.slice(0,10).map(s=>{let p=names[s.worker_id]||{},label=s.status==='active'?'입장 · 작업 중':s.status==='left'?'퇴장 · 정산 완료':s.status==='completed'?'근무 종료':'연결 종료';return '<div class="log-item"><div class="log-time">'+new Date(s.started_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="log-desc">'+esc(p.username||'작업자')+' '+label+'<span>생산 '+fmt(s.production_count)+'개 · 매출 '+fmt(s.gross_revenue)+' C</span></div></div>'}).join(''):'<div class="notice">아직 입장 기록이 없습니다.</div>';
+ $('entryLogs').innerHTML=rows.length?rows.slice(0,10).map(s=>{let p=names[s.worker_id]||{},label=s.status==='active'?'입장 · 작업 중':s.status==='left'?'퇴장 · 정산 완료':s.status==='kicked'?'추방 · 정산 완료':s.status==='completed'?'근무 종료':'연결 종료';return '<div class="log-item"><div class="log-time">'+new Date(s.started_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="log-desc">'+esc(p.username||'작업자')+' '+label+'<span>생산 '+fmt(s.production_count)+'개 · 매출 '+fmt(s.gross_revenue)+' C</span></div></div>'}).join(''):'<div class="notice">아직 입장 기록이 없습니다.</div>';
 }
 async function loadAll(){
  const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
@@ -148,6 +159,7 @@ async function init(){
    .on('postgres_changes',{event:'*',schema:'public',table:'worker_sessions',filter:'factory_id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
    .on('postgres_changes',{event:'*',schema:'public',table:'factories',filter:'id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
    .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'user_id=eq.'+user.id},()=>loadAll().catch(e=>say(e.message)))
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'worker_sessions',filter:'worker_id=eq.'+user.id},payload=>{if(payload.new?.status==='kicked'){showLoading('공장 이용이 종료되었습니다.','공장 주인이 작업자를 추방했습니다. 정산은 완료됐습니다.');setTimeout(hideLoading,1800);say('공장 주인에 의해 퇴근 처리됐습니다.');}loadAll().catch(e=>say(e.message))})
    .subscribe();
   setInterval(()=>presence(true),25000);
   setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});shiftUI()},1000);
@@ -156,15 +168,15 @@ async function init(){
  }catch(e){console.error(e);$('connectionNotice').textContent='연결 오류: '+e.message;say('초기 연결 실패: '+e.message)}
 }
 async function joinShift(){
- if(active)return;$('centralAction').disabled=true;$('centralAction').textContent='출근중...';$('shiftState').textContent='출근중...';say('출근중...');
- try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session=data;active=true;production=0;sales=0;extensions=0;resetParts();$('workInfo').textContent=data.factory_name+'에 접속했습니다. 부품을 합쳐 완제품을 만드세요.';showPage('work');await loadAll();say(data.factory_name+'에 접속했습니다.')}
- catch(e){say(e.message==='no_available_factory'?'현재 출근 가능한 공장이 없습니다. 다른 플레이어가 공장을 운영 중일 때 다시 시도하세요.':'출근 실패: '+e.message);$('shiftState').textContent='현재 미출근 상태입니다.'}
+ if(active)return;$('centralAction').disabled=true;showLoading('출근중...','작업할 공장을 찾고 있습니다.');
+ try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session=data;active=true;production=0;sales=0;extensions=0;resetParts();$('workInfo').textContent=data.factory_name+'에 접속했습니다. 부품을 합쳐 완제품을 만드세요.';await loadAll();showPage('work');$('loadingTitle').textContent='공장 접속 완료';$('loadingSub').textContent=data.factory_name+'에 접속했습니다.';await new Promise(r=>setTimeout(r,900));hideLoading();say(data.factory_name+'에 접속했습니다.')}
+ catch(e){hideLoading();say(e.message==='no_available_factory'?'현재 출근 가능한 공장이 없습니다. 다른 플레이어가 공장을 운영 중일 때 다시 시도하세요.':'출근 실패: '+e.message);$('shiftState').textContent='현재 미출근 상태입니다.'}
  finally{$('centralAction').disabled=false;shiftUI()}
 }
 async function leaveShift(){
- if(!session)return;$('centralAction').disabled=true;
- try{const {data,error}=await db.rpc('leave_work_session',{p_session_id:session.id});if(error)throw error;session=null;active=false;partBusy=true;$('workInfo').textContent='퇴근 완료 · 작업자 정산 '+fmt(data.worker_payout)+' C · 세금 '+fmt(data.tax)+' C';$('deskHint').textContent='퇴근했습니다. 다시 출근하면 조립할 수 있습니다.';await loadAll();showPage('mine');say('퇴근 및 정산 완료 · '+fmt(data.worker_payout)+' C 지급')}
- catch(e){say('퇴근 실패: '+e.message)}finally{$('centralAction').disabled=false}
+ if(!session)return;$('centralAction').disabled=true;showLoading('퇴근중...','생산 내역과 급여를 정산하고 있습니다.');
+ try{const {data,error}=await db.rpc('leave_work_session',{p_session_id:session.id});if(error)throw error;session=null;active=false;partBusy=true;$('workInfo').textContent='퇴근 완료 · 작업자 정산 '+fmt(data.worker_payout)+' C · 세금 '+fmt(data.tax)+' C';$('deskHint').textContent='퇴근했습니다. 다시 출근하면 조립할 수 있습니다.';await loadAll();showPage('mine');$('loadingTitle').textContent='퇴근 완료';$('loadingSub').textContent='정산 금액 '+fmt(data.worker_payout)+' C';await new Promise(r=>setTimeout(r,900));hideLoading();say('퇴근 및 정산 완료 · '+fmt(data.worker_payout)+' C 지급')}
+ catch(e){hideLoading();say('퇴근 실패: '+e.message)}finally{$('centralAction').disabled=false}
 }
 $('centralAction').onclick=()=>active?leaveShift():joinShift();$('join').onclick=joinShift;$('leave').onclick=leaveShift;
 $('playerNameInput').addEventListener('input',()=>{$('factoryNamePreview').textContent='공장 이름: '+($('playerNameInput').value.trim()||'플레이어')+'님의 공장'});
@@ -184,7 +196,8 @@ $('savePlayerName').onclick=async()=>{
  }catch(e){say('이름 저장 실패: '+e.message)}
  finally{b.disabled=false;b.textContent='이름 저장'}
 };
-$('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say('연장 실패: '+error.message);return}await loadAll();say('근무 시간이 5분 연장됐습니다.')};
+$('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say('연장 기능은 종료됐습니다.');return}await loadAll()};
+$('workerList').addEventListener('click',async e=>{const b=e.target.closest('[data-kick]');if(!b)return;const id=b.dataset.kick;if(!confirm('이 작업자를 추방할까요? 지금까지의 급여는 정산됩니다.'))return;b.disabled=true;b.textContent='처리중...';try{const {data,error}=await db.rpc('kick_worker',{p_session_id:id});if(error)throw error;await loadAll();say('작업자를 추방하고 급여 '+fmt(data.worker_payout)+' C를 정산했습니다.')}catch(err){say('추방 실패: '+err.message);b.disabled=false;b.textContent='추방'}});
 
 function placeParts(){const els=[...document.querySelectorAll('.part')],lefts=['7%','42%','75%'],tops=[112,178,112];els.forEach((el,i)=>{el.className='part rolling';el.style.display='grid';el.style.left=lefts[i];el.style.top=tops[i]+'px';el.style.width='54px';el.style.height='54px';el.dataset.count='1';el.dataset.icons=['⚙️','🔩','🧩'][i];el.textContent=el.dataset.icons})}
 function resetParts(){partsDone=0;partBusy=false;$('deskProgress').textContent='조립 진행: 0 / 3';placeParts()}
@@ -207,7 +220,8 @@ partEls.forEach(el=>{
  el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
 });
 document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user)await presence(false);const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
-document.addEventListener('visibilitychange',()=>{if(user)presence(!document.hidden)});window.addEventListener('pagehide',()=>{if(user)presence(false)});
+document.addEventListener('visibilitychange',()=>{if(user)presence(!document.hidden)});
+window.addEventListener('pagehide',()=>{if(user){presence(false);if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(db.auth.getSession?localStorage.getItem('sb-hhppngwmtipncgubmyid-auth-token')?JSON.parse(localStorage.getItem('sb-hhppngwmtipncgubmyid-auth-token')).access_token:'' : '')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
 db.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')location.href='/'});
 init();
 </script></body></html>
