@@ -210,8 +210,17 @@ function setRecipe(){
  $('recipeCard').classList.remove('recipe-enter');void $('recipeCard').offsetWidth;$('recipeCard').classList.add('recipe-enter');
 }
 function placeParts(){
- const r=recipes[currentRecipe],positions=[['18%',118],['58%',118]];
- $('parts').innerHTML=r.materials.map((p,i)=>'<div class="part rolling" data-material="'+p.id+'" aria-label="'+p.label+'" style="left:'+positions[i][0]+';top:'+positions[i][1]+'px;animation-delay:'+(i*.16)+'s"><span>'+p.icon+'</span><small>'+p.label+'</small></div>').join('');
+ const r=recipes[currentRecipe],desk=$('desk'),w=desk.clientWidth,h=desk.clientHeight;
+ const positions=[];
+ r.materials.forEach(()=>{
+  let pos,tries=0;
+  do{
+   pos={x:Math.round(12+Math.random()*Math.max(1,w-82)),y:Math.round(72+Math.random()*Math.max(1,h-145))};
+   tries++;
+  }while(positions.some(q=>Math.hypot(q.x-pos.x,q.y-pos.y)<105)&&tries<40);
+  positions.push(pos);
+ });
+ $('parts').innerHTML=r.materials.map((p,i)=>'<div class="part rolling" data-material="'+p.id+'" aria-label="'+p.label+'" style="left:'+positions[i].x+'px;top:'+positions[i].y+'px;animation-delay:'+(i*.16)+'s"><span>'+p.icon+'</span><small>'+p.label+'</small></div>').join('');
  partEls=[...document.querySelectorAll('.part')];
  partEls.forEach(el=>{
   el.addEventListener('pointerdown',e=>{if(!active||partBusy||el.style.display==='none')return;e.preventDefault();let r=el.getBoundingClientRect(),d=$('desk').getBoundingClientRect();drag={el,ox:e.clientX-r.left,oy:e.clientY-r.top,d};el.classList.add('dragging');el.setPointerCapture(e.pointerId)});
