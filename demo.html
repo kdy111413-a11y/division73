@@ -116,7 +116,7 @@ function draw(){
 async function getProfileNames(ids){if(!ids.length)return {};const {data,error}=await db.from('profiles').select('user_id,username,player_level').in('user_id',ids);if(error)throw error;return Object.fromEntries(data.map(p=>[p.user_id,p]))}
 function drawWorkers(rows,names){
  $('workerCount').textContent=rows.length+' / 3';
- $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);return '<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">'+(st===1?'⚙️ 기어 + 🔩 볼트 결합 · 조립 단계 2/3':'🧩 부품 조립 준비 · 조립 단계 1/3')+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div class="worker-time">'+duration(s.started_at)+'<small>근무 경과</small></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
+ $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);return '<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">'+(st===1?'⚙️ 기어 + 🔩 볼트 결합 · 조립 단계 2/3':'🧩 부품 조립 준비 · 조립 단계 1/3')+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div class="worker-time" data-start="'+s.started_at+'">'+duration(s.started_at)+'<small>근무 경과</small></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
 }
 function drawLogs(rows,names){
  $('entryLogs').innerHTML=rows.length?rows.slice(0,10).map(s=>{let p=names[s.worker_id]||{},label=s.status==='active'?'입장 · 작업 중':s.status==='left'?'퇴장 · 정산 완료':s.status==='completed'?'근무 종료':'연결 종료';return '<div class="log-item"><div class="log-time">'+new Date(s.started_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="log-desc">'+esc(p.username||'작업자')+' '+label+'<span>생산 '+fmt(s.production_count)+'개 · 매출 '+fmt(s.gross_revenue)+' C</span></div></div>'}).join(''):'<div class="notice">아직 입장 기록이 없습니다.</div>';
@@ -131,7 +131,7 @@ async function loadAll(){
  const ids=[...new Set([...w.data,...l.data].map(x=>x.worker_id))],names=await getProfileNames(ids);drawWorkers(w.data,names);drawLogs(l.data,names);
  const {data:mine,error}=await db.from('worker_sessions').select('*').eq('worker_id',user.id).eq('status','active').order('started_at',{ascending:false}).limit(1);if(error)throw error;
  session=mine?.[0]||null;active=!!session;
- if(session){production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='5분 근무';$('workInfo').textContent='배정된 공장에서 부품을 조립하세요.'}
+ if(session){const {data:assignedFactory}=await db.from('factories').select('name').eq('id',session.factory_id).maybeSingle();session.factory_name=assignedFactory?.name||'다른 공장';production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='5분 근무';$('workInfo').textContent='배정된 공장에서 부품을 조립하세요.'}
  else{production=0;sales=0;extensions=0;$('workInfo').textContent='출근하기를 누르면 운영 중인 다른 공장에 무작위 배정됩니다.'}
  draw();
 }
@@ -148,7 +148,7 @@ async function init(){
    .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'user_id=eq.'+user.id},()=>loadAll().catch(e=>say(e.message)))
    .subscribe();
   setInterval(()=>presence(true),25000);
-  setInterval(()=>{document.querySelectorAll('.worker-time').forEach((el,i)=>{const cards=[...document.querySelectorAll('.worker-card')];if(cards[i]){const txt=el.textContent;}});if(session){let left=Math.max(0,Math.ceil((new Date(session.ends_at)-Date.now())/60000));$('time').textContent=left+'분 남음'}},1000);
+  setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});if(session){let left=Math.max(0,Math.ceil((new Date(session.ends_at)-Date.now())/60000));$('time').textContent=left+'분 남음'}},1000);
   await db.rpc('finalize_expired_work_session');await loadAll();
  }catch(e){console.error(e);$('connectionNotice').textContent='연결 오류: '+e.message;say('초기 연결 실패: '+e.message)}
 }
