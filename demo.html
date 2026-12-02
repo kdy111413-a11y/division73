@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><title>Division 73 · 체험 모드</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><title>Division 73 · 온라인 공장</title>
 <style>
 :root{color-scheme:dark;--bg:#101820;--panel:#1b2833;--line:#344754;--gold:#e0ad58;--muted:#a9bac3;--green:#69c49a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3f5;font:15px system-ui,sans-serif}header,main{max-width:900px;margin:auto;padding:18px}header{padding-bottom:4px}.tag{font-size:10px;letter-spacing:.2em;color:var(--gold)}h1{font-size:25px;letter-spacing:.08em;margin:5px 0}h2{margin:5px 0 12px}p,.muted{color:var(--muted)}.small{font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.stat{background:#14212a;border:1px solid var(--line);padding:12px;border-radius:12px;flex:1;min-width:100px}.stat b{display:block;font-size:20px;margin-top:4px}button{border:0;border-radius:12px;padding:13px 16px;background:var(--gold);color:#17212a;font-weight:800;font:inherit;cursor:pointer}.secondary{background:#2b3d49;color:#edf3f5;border:1px solid var(--line)}button:disabled{opacity:.4}.factory{overflow:hidden;position:relative;background:linear-gradient(#20313b,#17232c);height:190px;border-radius:14px;margin:14px 0;border:1px solid #3b515d}.desk{position:relative;height:300px;margin:14px 0;border:1px solid #526571;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#273b46 0 58%,#9b7654 58% 63%,#634a37 63% 100%)}.desk:before{content:'WORKBENCH  ·  ASSEMBLY TABLE';position:absolute;top:13px;left:14px;font-size:10px;letter-spacing:.12em;color:#b9c9ce}.desk-hint{position:absolute;top:38px;left:14px;right:14px;text-align:center;color:#c6d3d8;font-size:12px}.part{position:absolute;left:7%;width:54px;height:54px;border-radius:13px;background:linear-gradient(145deg,#d7e0e3,#78909b);border:3px solid #d9e4e8;box-shadow:0 7px 0 #435660,0 12px 16px #0007;display:grid;place-items:center;font-size:25px;cursor:grab;touch-action:none;user-select:none;z-index:3;transition:box-shadow .15s,width .18s,height .18s}.part.rolling{animation:part-roll .95s cubic-bezier(.2,.7,.2,1) both}.part.dragging{transform:scale(1.28);box-shadow:0 12px 24px #000b,0 0 22px #ffe08a;z-index:8;cursor:grabbing;transition:none}.part.assembled{animation:snap-in .38s cubic-bezier(.2,1.5,.5,1) forwards;box-shadow:0 0 22px #ffd778aa}.part.merged{width:88px;height:62px;font-size:22px;border-color:#f1d18b;background:linear-gradient(145deg,#f4e1ae,#a77b45);box-shadow:0 0 18px #ffd77888}.part.finished{width:118px;height:72px;font-size:29px;border-color:#9de0b9;background:linear-gradient(145deg,#d8ffe6,#69a989);box-shadow:0 0 28px #8ef0b4;z-index:6;animation:snap-in .5s cubic-bezier(.2,1.5,.5,1) forwards}@keyframes part-roll{0%{transform:translateX(-135px) rotate(-220deg)}75%{transform:translateX(8px) rotate(12deg)}100%{transform:translateX(0) rotate(0)}}@keyframes snap-in{0%{transform:scale(1.35)}45%{transform:scale(.72) rotate(12deg)}75%{transform:scale(1.14)}100%{transform:scale(1)}}.slot-row{position:absolute;left:14px;bottom:17px;display:flex;gap:8px}.slot{width:34px;height:34px;border:1px solid #d7b36e;border-radius:9px;background:#182832;display:grid;place-items:center;font-size:18px}.slot.done{background:#426b5b;border-color:#9de0b9;box-shadow:0 0 14px #69c49a88}.money-fx{position:absolute;right:30px;top:70px;color:#ffe08a;font-weight:900;font-size:23px;text-shadow:0 2px 8px #000;pointer-events:none;animation:money-rise .95s ease-out forwards;z-index:5}@keyframes money-rise{0%{opacity:0;transform:translateY(12px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translateY(-48px) scale(1.12)}}.spark{position:absolute;right:70px;top:145px;width:8px;height:8px;border-radius:50%;background:#ffe08a;box-shadow:0 0 12px 5px #ffd56a;animation:spark .5s ease-out forwards;pointer-events:none}@keyframes spark{to{transform:translate(30px,-40px) scale(0);opacity:0}}.desk-progress{font-size:12px;color:#f3d28a;margin-top:8px}.belt{position:absolute;left:0;right:0;bottom:38px;height:13px;background:#657780;border-top:3px solid #9aabb1}.station{position:absolute;left:44%;bottom:51px;width:90px;height:82px;border:5px solid #91a6af;border-radius:12px 12px 4px 4px;background:#304854}.station:before{content:'ASSEMBLY';position:absolute;top:26px;left:5px;font-size:10px;color:#e7c47c}.item{position:absolute;bottom:52px;width:24px;height:24px;border-radius:5px;background:#d8a94f;box-shadow:inset -5px -4px #9b6d2f;animation:move 5s linear infinite}.item:nth-child(2){background:#7bb4c6;animation-delay:-1.7s}.item:nth-child(3){background:#9cc58a;animation-delay:-3.2s}@keyframes move{from{left:-30px}to{left:105%}}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button,.actions button{flex:1;min-width:110px}.notice{padding:11px;border-radius:10px;background:#14212a;color:var(--muted);margin-top:10px;line-height:1.5}.upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.upgrade{background:#14212a;border:1px solid var(--line);border-radius:12px;padding:13px}.upgrade h3{margin:0 0 8px;font-size:15px}.upgrade p{font-size:12px;min-height:42px}.upgrade button{width:100%;padding:10px}.hidden{display:none!important}#msg{color:var(--gold);min-height:22px;white-space:pre-wrap}
 
@@ -55,7 +55,7 @@ main{max-width:520px;padding:8px 12px 24px}
 .log-time{color:var(--gold);font-variant-numeric:tabular-nums}
 .log-desc{color:#dbe5e9}
 .log-desc span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-</style></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script></head><body>
 <header><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></header>
 <div class="hud"><div class="hud-grid">
 <div class="hud-stat"><span>보유 자산</span><b id="credits">0 C</b></div>
@@ -65,25 +65,17 @@ main{max-width:520px;padding:8px 12px 24px}
 </div><div class="small muted" style="text-align:right;margin-top:5px">공장 경험치 <b id="xp">0 / 1,000</b></div></div>
 <div class="shift-card"><div class="state" id="shiftState">현재 미출근 상태입니다.</div><button id="centralAction">출근하기</button></div>
 <main>
-<div class="notice"><b style="color:var(--gold)">GUEST DEMO · 체험 모드</b><br>화면 확인용 가상 데이터이며 실제 계정이나 서버에는 저장되지 않습니다.</div>
+<div class="notice" id="connectionNotice">서버 연결 확인 중...</div>
 <section id="mine" class="panel">
 <div class="screen-title"><div><div class="tag">MY FACTORY</div><h2>내 공장</h2></div><span class="small" style="color:var(--green)">● 운영 정보</span></div>
-<div class="row"><b>게스트 조립 공장</b><span id="factoryLevelLabel" class="muted small">공장 Lv.1</span></div>
+<div class="row"><b id="factoryName">내 공장</b><span id="factoryLevelLabel" class="muted small">공장 Lv.1</span></div>
 <div class="factory"><div class="item"></div><div class="item"></div><div class="item"></div><div class="station"></div><div class="belt"></div></div>
-<div class="factory-summary"><div class="stat"><span class="small muted">작업 인원</span><b id="workerCount">3 / 3</b></div><div class="stat"><span class="small muted">공장 자금</span><b id="fc">1,000 C</b></div></div>
-<div class="section-head"><h3>현재 작업 현황</h3><span class="small muted">작업자별 진행 상황</span></div>
-<div class="worker-list">
-<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">작업자 01 <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">⚙️ 기어 + 🔩 볼트 결합 · 조립 단계 2/3</div></div><div class="worker-time">03:12<small>근무 경과</small></div></div>
-<div class="worker-card"><div class="worker-avatar">🧑‍🏭</div><div><div class="worker-name">작업자 02 <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">🧩 연결 부품 준비 · 조립 단계 1/3</div></div><div class="worker-time">01:48<small>근무 경과</small></div></div>
-<div class="worker-card"><div class="worker-avatar">👨‍🔧</div><div><div class="worker-name">작업자 03 <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">📦 완제품 검사 · 포장 단계</div></div><div class="worker-time">04:26<small>근무 경과</small></div></div>
-</div>
-<div class="section-head"><h3>입장 로그</h3><span class="small muted">최근 입장 기록</span></div>
-<div class="log-list">
-<div class="log-item"><div class="log-time">09:41</div><div class="log-desc">작업자 03 입장<span>랜덤 배정 · 작업 시작</span></div></div>
-<div class="log-item"><div class="log-time">09:39</div><div class="log-desc">작업자 02 입장<span>랜덤 배정 · 작업 시작</span></div></div>
-<div class="log-item"><div class="log-time">09:35</div><div class="log-desc">작업자 01 입장<span>랜덤 배정 · 작업 시작</span></div></div>
-</div>
-<div class="notice">작업자는 최대 3명까지 입장할 수 있습니다. 이 화면의 작업자와 로그는 UI 확인용 예시 데이터입니다.</div>
+<div class="factory-summary"><div class="stat"><span class="small muted">작업 인원</span><b id="workerCount">0 / 3</b></div><div class="stat"><span class="small muted">공장 자금</span><b id="fc">1,000 C</b></div></div>
+<div class="section-head"><h3>현재 작업 현황</h3><span class="small muted">실시간 작업자 현황</span></div>
+<div class="worker-list" id="workerList"><div class="notice">현재 접속한 작업자가 없습니다.</div></div>
+<div class="section-head"><h3>입장 로그</h3><span class="small muted">최근 입장 및 퇴장 기록</span></div>
+<div class="log-list" id="entryLogs"><div class="notice">입장 기록을 불러오는 중...</div></div>
+<div class="notice">작업자는 최대 3명까지 입장할 수 있습니다. 이곳에는 실제 서버 기록이 표시됩니다.</div></div>
 </section>
 <section id="work" class="panel hidden">
 <div class="screen-title"><div><div class="tag">WORKER DISPATCH</div><h2>작업대</h2></div><span class="small muted" id="time">5분</span></div>
@@ -100,30 +92,101 @@ main{max-width:520px;padding:8px 12px 24px}
 <div class="upgrade-grid" id="upgrades"></div>
 <div class="notice">설비는 공장 자금으로 강화합니다. 강화 효과는 체험 모드에서만 적용됩니다.</div>
 </section>
-<div id="msg"></div><div class="small muted" style="text-align:center;padding:10px">Division 73 · Guest Preview · 데이터는 저장되지 않습니다.</div>
+<div id="msg"></div><div class="small muted" style="text-align:center;padding:10px">Division 73 · Online Multiplayer · 서버 저장</div>
 </main>
 <nav class="bottom-nav"><button id="navHome" class="active">🏭 내 공장</button><button id="navWork">🛠️ 작업대</button><button id="navUpgrade">⚙️ 업그레이드</button></nav>
 <script>
-let active=false,production=0,sales=0,credits=0,factoryCredits=1000,level=1,factoryLevel=1,xp=0,up={assembly_machine:0,conveyor:0,tax_office:0},extensions=0,partsDone=0,drag=null,partBusy=false;
-const partTops=[82,142,202],$=id=>document.getElementById(id),fmt=n=>n.toLocaleString();
-function msg(s){$('msg').textContent=s}
-function draw(){ $('pl').textContent='Lv. '+level;$('total').textContent=fmt(production);$('credits').textContent=fmt(credits)+' C';$('fl').textContent='Lv.'+factoryLevel;$('factoryLevelLabel').textContent='공장 Lv.'+factoryLevel;$('fc').textContent=fmt(factoryCredits)+' C';$('fcUpgrade').textContent=fmt(factoryCredits)+' C';$('flUpgrade').textContent='Lv. '+factoryLevel;$('xp').textContent=fmt(xp)+' / '+fmt(factoryLevel*(factoryLevel+1)/2*1000);$('count').textContent=fmt(production);$('sales').textContent=fmt(sales)+' C';$('join').disabled=active;$('extend').disabled=!active||extensions>=3;$('leave').disabled=!active;
-const cards=[['assembly_machine','조립 기계','5레벨마다 클릭당 생산량 +1',l=>100*2**l],['conveyor','컨베이어','생산 대기 시간 감소',l=>150*(l+1)],['tax_office','세금 관리 설비','정산 시 세율 감소',l=>250*(l+1)**2]];
-$('upgrades').innerHTML=cards.map(([id,name,desc,cost])=>{let l=up[id],c=cost(l);return '<div class="upgrade"><h3>'+name+' · Lv.'+l+'</h3><p>'+desc+'</p><div class="small muted">'+(l>=10?'최대 레벨':fmt(c)+' C')+'</div><button data-up="'+id+'" '+(l>=10||factoryCredits<c?'disabled':'')+'>강화하기</button></div>'}).join('');updateShift()}
-function showPage(page){['mine','work','upgrade'].forEach(id=>$(id).classList.toggle('hidden',id!==page));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade']].forEach(([btn,id])=>$(btn).classList.toggle('active',id===page));}
+const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
+const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString();
+let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,factoryCredits=0,level=1,factoryLevel=1,xp=0,up={assembly_machine:0,conveyor:0,tax_office:0},channel;
+function say(s){$('msg').textContent=s}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function duration(t){let n=Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function showPage(p){['mine','work','upgrade'].forEach(x=>$(x).classList.toggle('hidden',x!==p));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade']].forEach(([b,x])=>$(b).classList.toggle('active',x===p))}
 $('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('work');$('navUpgrade').onclick=()=>showPage('upgrade');
-function placeParts(){const parts=[...document.querySelectorAll('.part')],lefts=['7%','42%','75%'],tops=[112,178,112];parts.forEach((el,i)=>{el.className='part rolling';el.style.display='grid';el.style.left=lefts[i];el.style.top=tops[i]+'px';el.style.width='54px';el.style.height='54px';el.style.transform='';el.dataset.count='1';el.dataset.icons=['⚙️','🔩','🧩'][i];el.dataset.done='0';el.textContent=el.dataset.icons;void el.offsetWidth;el.classList.add('rolling')});$('deskHint').textContent='부품 3개가 동시에 도착했어요. 하나를 다른 부품 위에 끌어다 놓으세요.'}
-function resetParts(){partsDone=0;$('deskProgress').textContent='조립 진행: 0 / 3';partBusy=false;placeParts()}
-function showSpark(x,y){const desk=$('desk'),r=desk.getBoundingClientRect(),spark=document.createElement('i');spark.className='spark';spark.style.left=(x-r.left)+'px';spark.style.top=(y-r.top)+'px';spark.style.right='auto';$('fx').appendChild(spark);setTimeout(()=>spark.remove(),600)}
-function completeProduct(el){partBusy=true;el.classList.remove('dragging','merged');el.classList.add('finished');el.textContent='📦';el.style.left='calc(50% - 59px)';el.style.top='112px';$('deskProgress').textContent='조립 진행: 3 / 3 · 완제품 완성';$('deskHint').textContent='찰칵! 세 부품이 하나의 완제품으로 합쳐졌어요.';showSpark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);setTimeout(()=>{const qty=1+Math.floor((level-1)/5)+Math.floor(up.assembly_machine/5),earned=qty*10*factoryLevel,paid=Math.floor(earned*.7);production+=qty;sales+=earned;credits+=paid;xp+=qty;level=Math.floor(production/100)+1;factoryLevel=Math.min(99,Math.floor(Math.sqrt(xp/1000*2))+1);const money=document.createElement('div');money.className='money-fx';money.textContent='+'+fmt(paid)+' C';$('fx').appendChild(money);setTimeout(()=>money.remove(),1000);draw();msg('완제품 조립 성공 · 작업자 수익 +'+fmt(paid)+' C');setTimeout(resetParts,1350)},450)}
-function mergeParts(source,target){const total=Number(source.dataset.count)+Number(target.dataset.count),icons=source.dataset.icons+target.dataset.icons,deskRect=$('desk').getBoundingClientRect(),sr=source.getBoundingClientRect(),tr=target.getBoundingClientRect(),midX=(sr.left+sr.width/2+tr.left+tr.width/2)/2-deskRect.left,midY=(sr.top+sr.height/2+tr.top+tr.height/2)/2-deskRect.top;source.style.display='none';target.dataset.count=String(total);target.dataset.icons=icons;target.classList.remove('dragging','rolling');target.classList.add('assembled');target.style.width=total===2?'88px':'118px';target.style.height=total===2?'62px':'72px';target.textContent=total===2?icons:'⚙️🔩🧩';target.style.left=(midX-target.offsetWidth/2)+'px';target.style.top=(midY-target.offsetHeight/2)+'px';partsDone=total;$('deskProgress').textContent='조립 진행: '+total+' / 3';showSpark(target.getBoundingClientRect().left+target.offsetWidth/2,target.getBoundingClientRect().top+target.offsetHeight/2);if(total===3){completeProduct(target)}else{setTimeout(()=>target.classList.remove('assembled'),450);msg('부품 2개가 서로 결합했어요! 남은 부품도 붙여 보세요.')}}
-const parts=[...document.querySelectorAll('.part')];
-parts.forEach(el=>{el.addEventListener('pointerdown',e=>{if(!active||partBusy||el.style.display==='none')return;e.preventDefault();const r=el.getBoundingClientRect(),d=$('desk').getBoundingClientRect();drag={el,offsetX:e.clientX-r.left,offsetY:e.clientY-r.top,desk:d};el.classList.add('dragging');el.setPointerCapture(e.pointerId)});
-el.addEventListener('pointermove',e=>{if(!drag||drag.el!==el)return;const x=e.clientX-drag.desk.left-drag.offsetX,y=e.clientY-drag.desk.top-drag.offsetY;el.style.left=Math.max(0,Math.min(drag.desk.width-el.offsetWidth,x))+'px';el.style.top=Math.max(55,Math.min(drag.desk.height-el.offsetHeight,y))+'px'});
-el.addEventListener('pointerup',e=>{if(!drag||drag.el!==el)return;drag=null;el.classList.remove('dragging');const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const target=parts.find(other=>other!==el&&other.style.display!=='none'&&other.dataset.done!=='1'&&(()=>{const q=other.getBoundingClientRect();return cx>=q.left-24&&cx<=q.right+24&&cy>=q.top-24&&cy<=q.bottom+24})());if(target){mergeParts(el,target)}else{msg('다른 부품 위에 겹치도록 놓으면 서로 결합해요.')}});el.addEventListener('pointercancel',()=>{if(drag?.el===el){drag=null;el.classList.remove('dragging')}})});
-$('join').onclick=()=>{active=true;production=0;sales=0;extensions=0;resetParts();$('time').textContent='5분';$('workInfo').textContent='연습용 공장 04에 배정되었습니다. 부품을 직접 합쳐 완제품을 만드세요.';draw();showPage('work');msg('출근 완료! 작업을 시작하세요.');updateShift()};
-$('extend').onclick=()=>{if(!active||extensions>=3)return;extensions++;$('time').textContent=(5+extensions*5)+'분';draw();msg('근무 시간을 5분 연장했습니다. ('+extensions+'/3)')};
-$('leave').onclick=()=>{if(!active)return;active=false;partBusy=true;credits+=Math.floor(sales*.7);factoryCredits+=Math.floor(sales*.3);$('workInfo').textContent='퇴근 완료! 이번 체험 생산량 '+fmt(production)+'개 · 정산은 가상 크레딧으로 표시됩니다.';$('deskHint').textContent='퇴근했습니다. 다시 출근하면 조립할 수 있습니다.';draw();updateShift();showPage('mine');msg('퇴근했습니다. 체험용 정산이 완료됐습니다.')};
-$('upgrades').onclick=e=>{let b=e.target.closest('[data-up]');if(!b)return;let id=b.dataset.up,l=up[id],cost=id==='assembly_machine'?100*2**l:id==='conveyor'?150*(l+1):250*(l+1)**2;if(factoryCredits<cost||l>=10)return;factoryCredits-=cost;up[id]++;draw();msg('설비 강화 완료: '+b.textContent+' · Lv.'+up[id])};draw();showPage('mine');$('centralAction').onclick=()=>{if(active)$('leave').click();else $('join').click()};
-function updateShift(){$('shiftState').textContent=active?'● 근무 중 · 작업대에서 조립하고 있습니다.':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active)}
+function shiftUI(){$('shiftState').textContent=active?'● 근무 중 · '+(session?.factory_name||'다른 공장')+'에서 작업 중':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active);$('extend').disabled=!active||extensions>=3;$('leave').disabled=!active}
+function draw(){
+ $('pl').textContent='Lv. '+level;$('total').textContent=fmt(profile?.total_production)+' C'.replace(' C','');$('credits').textContent=fmt(credits)+' C';$('fl').textContent='Lv.'+factoryLevel;$('factoryLevelLabel').textContent='공장 Lv.'+factoryLevel;$('fc').textContent=fmt(factoryCredits)+' C';$('fcUpgrade').textContent=fmt(factoryCredits)+' C';$('flUpgrade').textContent='Lv. '+factoryLevel;$('xp').textContent=fmt(xp)+' / '+fmt(factoryLevel*(factoryLevel+1)/2*1000);$('count').textContent=fmt(production);$('sales').textContent=fmt(sales)+' C';
+ const defs=[['assembly_machine','조립 기계','5레벨마다 클릭당 생산량 +1',l=>100*2**l],['conveyor','컨베이어','생산 대기 시간 감소',l=>150*(l+1)],['tax_office','세금 관리 설비','정산 시 세율 감소',l=>250*(l+1)**2]];
+ $('upgrades').innerHTML=defs.map(([id,n,d,c])=>{let l=up[id]||0;return '<div class="upgrade"><h3>'+n+' · Lv.'+l+'</h3><p>'+d+'</p><div class="small muted">'+(l>=10?'최대 레벨':fmt(c(l))+' C')+'</div><button data-up="'+id+'" '+(l>=10||factoryCredits<c(l)?'disabled':'')+'>강화하기</button></div>'}).join('');
+ shiftUI();
+}
+async function getProfileNames(ids){if(!ids.length)return {};const {data,error}=await db.from('profiles').select('user_id,username,player_level').in('user_id',ids);if(error)throw error;return Object.fromEntries(data.map(p=>[p.user_id,p]))}
+function drawWorkers(rows,names){
+ $('workerCount').textContent=rows.length+' / 3';
+ $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);return '<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">'+(st===1?'⚙️ 기어 + 🔩 볼트 결합 · 조립 단계 2/3':'🧩 부품 조립 준비 · 조립 단계 1/3')+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div class="worker-time">'+duration(s.started_at)+'<small>근무 경과</small></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
+}
+function drawLogs(rows,names){
+ $('entryLogs').innerHTML=rows.length?rows.slice(0,10).map(s=>{let p=names[s.worker_id]||{},label=s.status==='active'?'입장 · 작업 중':s.status==='left'?'퇴장 · 정산 완료':s.status==='completed'?'근무 종료':'연결 종료';return '<div class="log-item"><div class="log-time">'+new Date(s.started_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="log-desc">'+esc(p.username||'작업자')+' '+label+'<span>생산 '+fmt(s.production_count)+'개 · 매출 '+fmt(s.gross_revenue)+' C</span></div></div>'}).join(''):'<div class="notice">아직 입장 기록이 없습니다.</div>';
+}
+async function loadAll(){
+ const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
+ if(p.error)throw p.error;if(f.error)throw f.error;profile=p.data;factory=f.data;
+ credits=profile.credits;level=profile.player_level;factoryCredits=factory.credits;factoryLevel=factory.factory_level;xp=factory.total_xp;$('factoryName').textContent=factory.name||'내 공장';
+ const [u,w,l]=await Promise.all([db.from('factory_upgrades').select('upgrade_type,level').eq('factory_id',factory.id),db.from('worker_sessions').select('*').eq('factory_id',factory.id).eq('status','active').order('started_at'),db.from('worker_sessions').select('*').eq('factory_id',factory.id).order('created_at',{ascending:false}).limit(12)]);
+ if(u.error)throw u.error;if(w.error)throw w.error;if(l.error)throw l.error;
+ up={assembly_machine:0,conveyor:0,tax_office:0};u.data.forEach(x=>up[x.upgrade_type]=x.level);
+ const ids=[...new Set([...w.data,...l.data].map(x=>x.worker_id))],names=await getProfileNames(ids);drawWorkers(w.data,names);drawLogs(l.data,names);
+ const {data:mine,error}=await db.from('worker_sessions').select('*').eq('worker_id',user.id).eq('status','active').order('started_at',{ascending:false}).limit(1);if(error)throw error;
+ session=mine?.[0]||null;active=!!session;
+ if(session){production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='5분 근무';$('workInfo').textContent='배정된 공장에서 부품을 조립하세요.'}
+ else{production=0;sales=0;extensions=0;$('workInfo').textContent='출근하기를 누르면 운영 중인 다른 공장에 무작위 배정됩니다.'}
+ draw();
+}
+async function presence(on){const {error}=await db.rpc('set_factory_presence',{p_online:on});if(error)console.warn(error)}
+async function init(){
+ const {data:{session:s}}=await db.auth.getSession();
+ if(!s){$('connectionNotice').innerHTML='로그인이 필요합니다. <a href="/">로그인 화면으로 이동</a>';return}
+ user=s.user;$('connectionNotice').textContent='● 서버 연결 중 · '+(user.email||'로그인 계정');
+ try{
+  await loadAll();await presence(true);
+  channel=db.channel('division73-'+factory.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'worker_sessions',filter:'factory_id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
+   .on('postgres_changes',{event:'*',schema:'public',table:'factories',filter:'id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
+   .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'user_id=eq.'+user.id},()=>loadAll().catch(e=>say(e.message)))
+   .subscribe();
+  setInterval(()=>presence(true),25000);
+  setInterval(()=>{document.querySelectorAll('.worker-time').forEach((el,i)=>{const cards=[...document.querySelectorAll('.worker-card')];if(cards[i]){const txt=el.textContent;}});if(session){let left=Math.max(0,Math.ceil((new Date(session.ends_at)-Date.now())/60000));$('time').textContent=left+'분 남음'}},1000);
+  await db.rpc('finalize_expired_work_session');await loadAll();
+ }catch(e){console.error(e);$('connectionNotice').textContent='연결 오류: '+e.message;say('초기 연결 실패: '+e.message)}
+}
+async function joinShift(){
+ if(active)return;$('centralAction').disabled=true;
+ try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session=data;active=true;production=0;sales=0;extensions=0;resetParts();$('workInfo').textContent='배정 공장: '+data.factory_name+' · 부품을 합쳐 완제품을 만드세요.';showPage('work');await loadAll();say(data.factory_name+'에 출근했습니다.')}
+ catch(e){say(e.message==='no_available_factory'?'현재 출근 가능한 공장이 없습니다. 다른 플레이어가 공장을 운영 중일 때 다시 시도하세요.':'출근 실패: '+e.message)}
+ finally{$('centralAction').disabled=false}
+}
+async function leaveShift(){
+ if(!session)return;$('centralAction').disabled=true;
+ try{const {data,error}=await db.rpc('leave_work_session',{p_session_id:session.id});if(error)throw error;session=null;active=false;partBusy=true;$('workInfo').textContent='퇴근 완료 · 작업자 정산 '+fmt(data.worker_payout)+' C · 세금 '+fmt(data.tax)+' C';$('deskHint').textContent='퇴근했습니다. 다시 출근하면 조립할 수 있습니다.';await loadAll();showPage('mine');say('퇴근 및 정산 완료 · '+fmt(data.worker_payout)+' C 지급')}
+ catch(e){say('퇴근 실패: '+e.message)}finally{$('centralAction').disabled=false}
+}
+$('centralAction').onclick=()=>active?leaveShift():joinShift();$('join').onclick=joinShift;$('leave').onclick=leaveShift;
+$('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say('연장 실패: '+error.message);return}await loadAll();say('근무 시간이 5분 연장됐습니다.')};
+$('upgrades').onclick=async e=>{const b=e.target.closest('[data-up]');if(!b)return;b.disabled=true;const {data,error}=await db.rpc('buy_factory_upgrade',{p_upgrade_type:b.dataset.up});if(error){say('강화 실패: '+error.message);b.disabled=false;return}await loadAll();say('설비 강화 완료 · Lv.'+data.level)};
+function placeParts(){const els=[...document.querySelectorAll('.part')],lefts=['7%','42%','75%'],tops=[112,178,112];els.forEach((el,i)=>{el.className='part rolling';el.style.display='grid';el.style.left=lefts[i];el.style.top=tops[i]+'px';el.style.width='54px';el.style.height='54px';el.dataset.count='1';el.dataset.icons=['⚙️','🔩','🧩'][i];el.textContent=el.dataset.icons})}
+function resetParts(){partsDone=0;partBusy=false;$('deskProgress').textContent='조립 진행: 0 / 3';placeParts()}
+function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createElement('i');s.className='spark';s.style.left=x-d.left+'px';s.style.top=y-d.top+'px';s.style.right='auto';$('fx').appendChild(s);setTimeout(()=>s.remove(),600)}
+async function completeProduct(el){
+ partBusy=true;el.classList.add('finished');el.textContent='📦';el.style.left='calc(50% - 59px)';el.style.top='112px';$('deskProgress').textContent='조립 진행: 3 / 3 · 완제품 완성';$('deskHint').textContent='완제품을 서버에 등록하고 있습니다.';spark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);
+ try{const {data,error}=await db.rpc('record_production_click');if(error)throw error;production=data.session_quantity;sales=data.session_gross;level=data.player_level;factoryLevel=data.factory_level;xp=data.factory_xp;await db.rpc('set_assembly_stage',{p_stage:0});const fx=document.createElement('div');fx.className='money-fx';fx.textContent='+'+fmt(data.gross_added)+' C';$('fx').appendChild(fx);setTimeout(()=>fx.remove(),1000);await loadAll();say('완제품 저장 완료 · 생산 '+data.quantity_added+'개 · 매출 '+fmt(data.gross_added)+' C');setTimeout(resetParts,1000)}
+ catch(e){partBusy=false;say('생산 저장 실패: '+e.message)}
+}
+async function mergeParts(src,tgt){
+ let total=Number(src.dataset.count)+Number(tgt.dataset.count),icons=src.dataset.icons+tgt.dataset.icons,d=$('desk').getBoundingClientRect(),a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect(),x=(a.left+a.width/2+b.left+b.width/2)/2-d.left,y=(a.top+a.height/2+b.top+b.height/2)/2-d.top;
+ src.style.display='none';tgt.dataset.count=String(total);tgt.dataset.icons=icons;tgt.classList.add('assembled');tgt.style.width=total===2?'88px':'118px';tgt.style.height=total===2?'62px':'72px';tgt.textContent=total===2?icons:'⚙️🔩🧩';tgt.style.left=x-tgt.offsetWidth/2+'px';tgt.style.top=y-tgt.offsetHeight/2+'px';partsDone=total;$('deskProgress').textContent='조립 진행: '+total+' / 3';spark(tgt.getBoundingClientRect().left+tgt.offsetWidth/2,tgt.getBoundingClientRect().top+tgt.offsetHeight/2);
+ if(total===3){await completeProduct(tgt)}else{const {error}=await db.rpc('set_assembly_stage',{p_stage:1});if(error){say('조립 상태 저장 실패: '+error.message);return}say('부품 2개 결합 · 다른 작업자 화면에도 반영됩니다.')}
+}
+let drag=null;const partEls=[...document.querySelectorAll('.part')];
+partEls.forEach(el=>{
+ el.addEventListener('pointerdown',e=>{if(!active||partBusy||el.style.display==='none')return;e.preventDefault();let r=el.getBoundingClientRect(),d=$('desk').getBoundingClientRect();drag={el,ox:e.clientX-r.left,oy:e.clientY-r.top,d};el.classList.add('dragging');el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!drag||drag.el!==el)return;el.style.left=Math.max(0,Math.min(drag.d.width-el.offsetWidth,e.clientX-drag.d.left-drag.ox))+'px';el.style.top=Math.max(55,Math.min(drag.d.height-el.offsetHeight,e.clientY-drag.d.top-drag.oy))+'px'});
+ el.addEventListener('pointerup',()=>{if(!drag||drag.el!==el)return;drag=null;el.classList.remove('dragging');let r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=partEls.find(o=>o!==el&&o.style.display!=='none'&&(()=>{let q=o.getBoundingClientRect();return cx>=q.left-24&&cx<=q.right+24&&cy>=q.top-24&&cy<=q.bottom+24})());if(t)mergeParts(el,t);else say('다른 부품 위에 겹치도록 놓으세요.')});
+ el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
+});
+document.addEventListener('visibilitychange',()=>{if(user)presence(!document.hidden)});window.addEventListener('pagehide',()=>{if(user)presence(false)});
+db.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')location.href='/'});
+init();
 </script></body></html>
