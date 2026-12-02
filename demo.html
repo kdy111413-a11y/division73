@@ -114,7 +114,7 @@ const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
 const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString();
-let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,level=1,factoryLevel=1,xp=0,channel,finalizing=false;
+let user,profile,factory,session=null,authToken=null,active=false,production=0,sales=0,extensions=0,credits=0,level=1,factoryLevel=1,xp=0,channel,finalizing=false;
 function say(s){$('msg').textContent=s}
 function showLoading(title,sub='잠시만 기다려 주세요.'){ $('loadingTitle').textContent=title; $('loadingSub').textContent=sub; $('loadingOverlay').classList.add('show'); }
 function hideLoading(){ $('loadingOverlay').classList.remove('show'); }
@@ -152,7 +152,7 @@ async function presence(on){const {error}=await db.rpc('set_factory_presence',{p
 async function init(){
  const {data:{session:s}}=await db.auth.getSession();
  if(!s){$('connectionNotice').innerHTML='로그인이 필요합니다. <a href="/">로그인 화면으로 이동</a>';return}
- user=s.user;$('connectionNotice').textContent='● 서버 연결 중 · '+(user.email||'로그인 계정');
+ user=s.user;authToken=s.access_token;$('connectionNotice').textContent='● 서버 연결 중 · '+(user.email||'로그인 계정');
  try{
   await loadAll();await presence(true);
   channel=db.channel('division73-'+factory.id)
@@ -221,7 +221,7 @@ partEls.forEach(el=>{
 });
 document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user)await presence(false);const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
 document.addEventListener('visibilitychange',()=>{if(user)presence(!document.hidden)});
-window.addEventListener('pagehide',()=>{if(user){presence(false);if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(db.auth.getSession?localStorage.getItem('sb-hhppngwmtipncgubmyid-auth-token')?JSON.parse(localStorage.getItem('sb-hhppngwmtipncgubmyid-auth-token')).access_token:'' : '')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
-db.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')location.href='/'});
+window.addEventListener('pagehide',()=>{if(user){presence(false);if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
+db.auth.onAuthStateChange((e,s)=>{if(s?.access_token)authToken=s.access_token;if(e==='SIGNED_OUT')location.href='/'});
 init();
 </script></body></html>
