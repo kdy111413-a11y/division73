@@ -56,7 +56,7 @@ main{max-width:520px;padding:8px 12px 24px}
 .log-desc{color:#dbe5e9}
 .log-desc span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script></head><body>
-<header><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></div><button id="logout" class="secondary" style="padding:9px 12px;font-size:12px;white-space:nowrap">로그아웃</button></header>
 <div class="hud"><div class="hud-grid">
 <div class="hud-stat"><span>보유 자산</span><b id="credits">0 C</b></div>
 <div class="hud-stat"><span>플레이어</span><b id="pl">Lv. 1</b></div>
@@ -187,6 +187,7 @@ partEls.forEach(el=>{
  el.addEventListener('pointerup',()=>{if(!drag||drag.el!==el)return;drag=null;el.classList.remove('dragging');let r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=partEls.find(o=>o!==el&&o.style.display!=='none'&&(()=>{let q=o.getBoundingClientRect();return cx>=q.left-24&&cx<=q.right+24&&cy>=q.top-24&&cy<=q.bottom+24})());if(t)mergeParts(el,t);else say('다른 부품 위에 겹치도록 놓으세요.')});
  el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
 });
+document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user)await presence(false);const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
 document.addEventListener('visibilitychange',()=>{if(user)presence(!document.hidden)});window.addEventListener('pagehide',()=>{if(user)presence(false)});
 db.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')location.href='/'});
 init();
