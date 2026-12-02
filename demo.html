@@ -93,7 +93,7 @@ main{max-width:520px;padding:8px 12px 24px}
 <div class="actions"><button id="extend" class="secondary" disabled>5분 연장</button><button id="join" class="hidden">출근</button><button id="leave" class="hidden">퇴근</button></div>
 <div class="notice">부품 하나를 다른 부품 위에 놓으면 결합합니다. 두 개가 합쳐진 부품을 마지막 부품과 합치면 완제품이 됩니다.</div>
 </section>
-<section id="upgrade" class="panel hidden">
+<section id="upgrade" class="panel hidden" style="display:none!important">
 <div class="tag">FACTORY DEVELOPMENT</div><h2>설비 업그레이드</h2>
 <div class="row"><div class="stat"><span class="small muted">보유 자산</span><b id="upgradeCredits">0 C</b></div><div class="stat"><span class="small muted">공장 레벨</span><b id="flUpgrade">Lv. 1</b></div></div>
 <div class="upgrade-grid" id="upgrades"></div>
@@ -101,7 +101,7 @@ main{max-width:520px;padding:8px 12px 24px}
 </section>
 <div id="msg"></div><div class="small muted" style="text-align:center;padding:10px">Division 73 · Online Multiplayer · 서버 저장</div>
 </main>
-<nav class="bottom-nav"><button id="navHome" class="active">🏭 내 공장</button><button id="navWork">🛠️ 작업대</button><button id="navUpgrade">⚙️ 업그레이드</button></nav>
+<nav class="bottom-nav" style="grid-template-columns:repeat(2,1fr)"><button id="navHome" class="active">🏭 내 공장</button><button id="navWork">🛠️ 작업대</button></nav>
 <script>
 const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
 const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
