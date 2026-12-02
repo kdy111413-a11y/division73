@@ -19,7 +19,7 @@ header{padding:18px 18px 10px;max-width:900px;margin:auto}.tag{font-size:10px;le
 <h2>게임 시작</h2><p class="muted small">계정 이메일과 비밀번호로 가입하거나 로그인하세요.</p>
 <input id="email" class="field" type="email" autocomplete="username" placeholder="이메일">
 <input id="password" class="field" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)">
-<div class="actions"><button id="signup">회원가입</button><button id="login" class="secondary">로그인</button></div>
+<div class="actions"><button id="signup">회원가입</button><button id="login" class="secondary">로그인</button><button id="resend" class="secondary">인증 메일 재전송</button></div>
 <div class="notice">현재 인증은 이메일 기반 초기 버전입니다. 원래 기획한 아이디 전용 로그인은 별도 인증 설계가 필요해 아직 적용하지 않았습니다.</div>
 </section>
 <section id="game" class="hidden">
@@ -54,11 +54,11 @@ const $=id=>document.getElementById(id);let user=null,factory=null,session=null,
 function say(t){$('message').textContent=t||''}
 function showGame(on){$('auth').classList.toggle('hidden',on);$('game').classList.toggle('hidden',!on)}
 async function auth(mode){say('처리 중...');const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){say('이메일과 6자 이상의 비밀번호를 입력해 주세요.');return}
-const result=mode==='signup'?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+const result=mode==='signup'?await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}}):await db.auth.signInWithPassword({email,password});
 if(result.error){say(result.error.message);return}
 if(mode==='signup'&&!result.data.session){say('가입 요청 완료. 이메일 인증이 필요한 설정인지 확인해 주세요. 인증 후 로그인할 수 있습니다.');return}
 user=result.data.user;await loadGame();say('로그인 완료')}
-$('signup').onclick=()=>auth('signup');$('login').onclick=()=>auth('login');
+$('signup').onclick=()=>auth('signup');$('login').onclick=()=>auth('login');$('resend').onclick=async()=>{const email=$('email').value.trim();if(!email){say('가입한 이메일을 입력해 주세요.');return}say('인증 메일 재전송 중...');const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin}});say(error?'메일 재전송 실패: '+error.message:'인증 메일을 다시 보냈습니다. 새로 받은 메일로 인증해 주세요.')};
 async function loadGame(){if(!user)return;showGame(true);
 const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
 if(p.error||f.error){say('플레이어 정보를 불러오지 못했습니다: '+(p.error||f.error).message);return}
