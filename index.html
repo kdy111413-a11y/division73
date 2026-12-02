@@ -25,7 +25,7 @@ header{padding:18px 18px 10px;max-width:900px;margin:auto}.tag{font-size:10px;le
 <section id="game" class="hidden">
 <div class="panel">
 <div class="row"><div><div class="tag">PLAYER PROFILE</div><h2 id="username">플레이어</h2></div><button id="logout" class="secondary">로그아웃</button></div>
-<div class="row"><div class="stat"><span class="muted small">플레이어 레벨</span><b id="playerLevel">Lv. 1</b></div><div class="stat"><span class="muted small">누적 생산</span><b id="totalProduction">0</b></div><div class="stat"><span class="muted small">공장 상태</span><b id="onlineStatus">확인 중</b></div></div>
+<div class="row"><div class="stat"><span class="muted small">플레이어 레벨</span><b id="playerLevel">Lv. 1</b></div><div class="stat"><span class="muted small">누적 생산</span><b id="totalProduction">0</b></div><div class="stat"><span class="muted small">보유 크레딧</span><b id="playerCredits">0 C</b></div><div class="stat"><span class="muted small">공장 상태</span><b id="onlineStatus">확인 중</b></div></div>
 </div>
 <div class="tabs"><button id="myTab" class="secondary">내 공장</button><button id="workTab" class="secondary">작업하러 가기</button></div>
 <section id="myFactory" class="panel">
@@ -62,7 +62,7 @@ $('signup').onclick=()=>auth('signup');$('login').onclick=()=>auth('login');
 async function loadGame(){if(!user)return;showGame(true);
 const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
 if(p.error||f.error){say('플레이어 정보를 불러오지 못했습니다: '+(p.error||f.error).message);return}
-factory=f.data;$('username').textContent=p.data.username;$('playerLevel').textContent='Lv. '+p.data.player_level;$('totalProduction').textContent=Number(p.data.total_production).toLocaleString();$('factoryName').textContent=factory.name;$('factoryLevel').textContent='공장 Lv.'+factory.factory_level;
+factory=f.data;$('username').textContent=p.data.username;$('playerLevel').textContent='Lv. '+p.data.player_level;$('totalProduction').textContent=Number(p.data.total_production).toLocaleString();$('playerCredits').textContent=Number(p.data.credits||0).toLocaleString()+' C';$('factoryName').textContent=factory.name;$('factoryLevel').textContent='공장 Lv.'+factory.factory_level;
 await setPresence(true);await refreshFactory();await refreshSession();
 if(heartbeat)clearInterval(heartbeat);heartbeat=setInterval(()=>setPresence(true),25000);
 if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(async()=>{await refreshFactory();await refreshSession()},7000);
@@ -72,8 +72,8 @@ async function refreshFactory(){if(!factory)return;const {data,error}=await db.f
 async function refreshSession(){if(!user)return;const {data}=await db.from('worker_sessions').select('id,factory_id,ends_at,extensions_count,production_count,gross_revenue').eq('worker_id',user.id).eq('status','active').maybeSingle();session=data||null;$('extend').disabled=!session;$('leave').disabled=!session;$('produce').disabled=!session;$('join').disabled=!!session;$('sessionProduction').textContent=session?Number(session.production_count).toLocaleString():'0';$('sessionRevenue').textContent=session?Number(session.gross_revenue).toLocaleString()+' C':'0';$('workInfo').textContent=session?'작업 중 · 연장 '+session.extensions_count+'/3 · 종료 예정 '+new Date(session.ends_at).toLocaleTimeString('ko-KR'):'현재 작업 중이 아닙니다.'}
 $('produce').onclick=async()=>{if(!session)return;const {data,error}=await db.rpc('record_production_click');if(error){say(error.message);return}await refreshSession();say('+'+data.quantity_added+'개 생산 · 매출 +'+Number(data.gross_added).toLocaleString()+' C')};
 $('join').onclick=async()=>{say('공장을 찾는 중...');const {data,error}=await db.rpc('join_random_factory');if(error){say(error.message==='no_available_factory'?'지금은 배정 가능한 공장이 없습니다.':error.message);return}session={id:data.session_id};$('workInfo').textContent=data.factory_name+'에 배정되었습니다. 5분 동안 작업할 수 있습니다.';await refreshSession();say('공장 배정 완료')};
-$('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say(error.message);return}await refreshSession();say('5분 연장 완료')};
-$('leave').onclick=async()=>{if(!session)return;const {error}=await db.rpc('leave_work_session',{p_session_id:session.id});if(error){say(error.message);return}session=null;await refreshSession();say('퇴근 처리 완료')};
+$('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say(error.message);return}await refreshSession();if(data?.status==='left')say('연장 시간이 지나 자동 퇴근 처리되었습니다.');else say('5분 연장 완료')};
+$('leave').onclick=async()=>{if(!session)return;const {data,error}=await db.rpc('leave_work_session',{p_session_id:session.id});if(error){say(error.message);return}session=null;await refreshSession();say('퇴근 완료 · 세금 '+Number(data.tax||0).toLocaleString()+' C · 내 수익 '+Number(data.worker_payout||0).toLocaleString()+' C')};
 $('myTab').onclick=()=>{$('myFactory').classList.remove('hidden');$('workFactory').classList.add('hidden')};$('workTab').onclick=()=>{$('myFactory').classList.add('hidden');$('workFactory').classList.remove('hidden')};
 $('logout').onclick=async()=>{if(heartbeat)clearInterval(heartbeat);if(refreshTimer)clearInterval(refreshTimer);if(channel)await db.removeChannel(channel);await setPresence(false);await db.auth.signOut();user=null;factory=null;session=null;showGame(false);say('로그아웃했습니다.')};
 db.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await loadGame()}});
