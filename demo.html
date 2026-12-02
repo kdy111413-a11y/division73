@@ -85,12 +85,12 @@ main{max-width:520px;padding:8px 12px 24px}
 <div class="notice">작업자는 최대 3명까지 입장할 수 있습니다. 이곳에는 실제 서버 기록이 표시됩니다.</div></div>
 </section>
 <section id="work" class="panel hidden">
-<div class="screen-title"><div><div class="tag">WORKER DISPATCH</div><h2>작업대</h2></div><span class="small muted" id="time">5분</span></div>
+<div class="screen-title"><div><div class="tag">WORKER DISPATCH</div><h2>작업대</h2></div><span class="small muted" id="time">근무 시간 제한 없음</span></div>
 <div class="notice" id="workInfo">아직 출근하지 않았습니다. 위쪽의 출근하기를 눌러 무작위 공장에 배정받으세요.</div>
 <div class="row"><div class="stat"><span class="small muted">이번 근무 생산량</span><b id="count">0</b></div><div class="stat"><span class="small muted">이번 근무 매출</span><b id="sales">0 C</b></div></div>
 <div class="desk" id="desk"><div class="desk-hint" id="deskHint">부품 3개를 서로 끌어다 합쳐 완제품을 만드세요.</div><div id="parts"><div class="part" data-part="0" data-count="1" data-icons="⚙️" aria-label="기어 부품">⚙️</div><div class="part" data-part="1" data-count="1" data-icons="🔩" aria-label="볼트 부품">🔩</div><div class="part" data-part="2" data-count="1" data-icons="🧩" aria-label="연결 부품">🧩</div></div><div id="fx"></div></div>
 <div class="desk-progress" id="deskProgress">조립 진행: 0 / 3</div>
-<div class="actions"><button id="extend" class="secondary" disabled>5분 연장</button><button id="join" class="hidden">출근</button><button id="leave" class="hidden">퇴근</button></div>
+<div class="actions"><button id="extend" class="secondary hidden" disabled>연장 기능 종료</button><button id="join" class="hidden">출근</button><button id="leave" class="hidden">퇴근</button></div>
 <div class="notice">부품 하나를 다른 부품 위에 놓으면 결합합니다. 두 개가 합쳐진 부품을 마지막 부품과 합치면 완제품이 됩니다.</div>
 </section>
 <section id="upgrade" class="panel hidden">
@@ -111,7 +111,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function duration(t){let n=Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function showPage(p){['mine','work','upgrade'].forEach(x=>$(x).classList.toggle('hidden',x!==p));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade']].forEach(([b,x])=>$(b).classList.toggle('active',x===p))}
 $('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('work');$('navUpgrade').onclick=()=>showPage('upgrade');
-function shiftUI(){const end=session?.ends_at?new Date(session.ends_at).getTime():0,now=Date.now(),open=active&&end>0&&now>=end-30000&&now<=end+30000;$('shiftState').textContent=active?'● 근무 중 · '+(session?.factory_name||'다른 공장')+'에서 작업 중':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active);$('extend').disabled=!open||extensions>=3;$('extend').textContent=open?'5분 연장 선택':'종료 30초 전 연장 선택';$('leave').disabled=!active}
+function shiftUI(){$('shiftState').textContent=active?'● 근무 중 · '+(session?.factory_name||'다른 공장')+'에서 작업 중':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active);$('extend').disabled=true;$('leave').disabled=!active;$('time').textContent='근무 시간 제한 없음'}
 function draw(){
  $('pl').textContent='Lv. '+level;$('total').textContent=fmt(profile?.total_production)+' C'.replace(' C','');$('credits').textContent=fmt(credits)+' C';$('fl').textContent='Lv.'+factoryLevel;$('factoryLevelLabel').textContent='공장 Lv.'+factoryLevel;$('xp').textContent=fmt(xp)+' / '+fmt(factoryLevel*(factoryLevel+1)/2*1000);$('count').textContent=fmt(production);$('sales').textContent=fmt(sales)+' C';
  shiftUI();
@@ -133,8 +133,8 @@ async function loadAll(){
  const ids=[...new Set([...w.data,...l.data].map(x=>x.worker_id))],names=await getProfileNames(ids);drawWorkers(w.data,names);drawLogs(l.data,names);
  const {data:mine,error}=await db.from('worker_sessions').select('*').eq('worker_id',user.id).eq('status','active').order('started_at',{ascending:false}).limit(1);if(error)throw error;
  session=mine?.[0]||null;active=!!session;
- if(session){const {data:assignedFactory}=await db.from('factories').select('name').eq('id',session.factory_id).maybeSingle();session.factory_name=assignedFactory?.name||'다른 공장';production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='5분 근무';$('workInfo').textContent='배정된 공장에서 부품을 조립하세요.'}
- else{production=0;sales=0;extensions=0;$('workInfo').textContent='출근하기를 누르면 운영 중인 다른 공장에 무작위 배정됩니다.'}
+ if(session){const {data:assignedFactory}=await db.from('factories').select('name').eq('id',session.factory_id).maybeSingle();session.factory_name=assignedFactory?.name||'다른 공장';production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='근무 시간 제한 없음';$('workInfo').textContent='배정된 공장에서 부품을 조립하세요.'}
+ else{production=0;sales=0;extensions=0;$('time').textContent='근무 시간 제한 없음';$('workInfo').textContent='출근하기를 누르면 운영 중인 다른 공장에 무작위 배정됩니다.'}
  draw();
 }
 async function presence(on){const {error}=await db.rpc('set_factory_presence',{p_online:on});if(error)console.warn(error)}
@@ -150,16 +150,16 @@ async function init(){
    .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'user_id=eq.'+user.id},()=>loadAll().catch(e=>say(e.message)))
    .subscribe();
   setInterval(()=>presence(true),25000);
-  setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});if(session){let left=Math.max(0,Math.ceil((new Date(session.ends_at)-Date.now())/60000));$('time').textContent=left+'분 남음'}shiftUI()},1000);
+  setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});shiftUI()},1000);
   setInterval(async()=>{if(!user||finalizing)return;finalizing=true;try{const {data,error}=await db.rpc('finalize_expired_work_session');if(!error&&data?.expired){await loadAll();say('연장 선택 시간이 지나 자동 퇴근 및 정산됐습니다.')}}finally{finalizing=false}},10000);
   await db.rpc('finalize_expired_work_session');await loadAll();
  }catch(e){console.error(e);$('connectionNotice').textContent='연결 오류: '+e.message;say('초기 연결 실패: '+e.message)}
 }
 async function joinShift(){
- if(active)return;$('centralAction').disabled=true;
- try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session=data;active=true;production=0;sales=0;extensions=0;resetParts();$('workInfo').textContent='배정 공장: '+data.factory_name+' · 부품을 합쳐 완제품을 만드세요.';showPage('work');await loadAll();say(data.factory_name+'에 출근했습니다.')}
- catch(e){say(e.message==='no_available_factory'?'현재 출근 가능한 공장이 없습니다. 다른 플레이어가 공장을 운영 중일 때 다시 시도하세요.':'출근 실패: '+e.message)}
- finally{$('centralAction').disabled=false}
+ if(active)return;$('centralAction').disabled=true;$('centralAction').textContent='출근중...';$('shiftState').textContent='출근중...';say('출근중...');
+ try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session=data;active=true;production=0;sales=0;extensions=0;resetParts();$('workInfo').textContent=data.factory_name+'에 접속했습니다. 부품을 합쳐 완제품을 만드세요.';showPage('work');await loadAll();say(data.factory_name+'에 접속했습니다.')}
+ catch(e){say(e.message==='no_available_factory'?'현재 출근 가능한 공장이 없습니다. 다른 플레이어가 공장을 운영 중일 때 다시 시도하세요.':'출근 실패: '+e.message);$('shiftState').textContent='현재 미출근 상태입니다.'}
+ finally{$('centralAction').disabled=false;shiftUI()}
 }
 async function leaveShift(){
  if(!session)return;$('centralAction').disabled=true;
