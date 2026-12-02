@@ -90,7 +90,7 @@ main{max-width:520px;padding:8px 12px 24px}
 <div class="tag">FACTORY DEVELOPMENT</div><h2>설비 업그레이드</h2>
 <div class="row"><div class="stat"><span class="small muted">공장 자산</span><b id="fcUpgrade">1,000 C</b></div><div class="stat"><span class="small muted">공장 레벨</span><b id="flUpgrade">Lv. 1</b></div></div>
 <div class="upgrade-grid" id="upgrades"></div>
-<div class="notice">보유 자산과 공장 자산은 모두 같은 화폐 단위(C)를 사용합니다. 설비 강화 비용은 공장 자산에서 차감됩니다.</div>
+<div class="notice">설비 강화 비용은 플레이어의 보유 자산에서 차감됩니다. 공장 자산은 사용하지 않습니다.</div>
 </section>
 <div id="msg"></div><div class="small muted" style="text-align:center;padding:10px">Division 73 · Online Multiplayer · 서버 저장</div>
 </main>
@@ -100,7 +100,7 @@ const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
 const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString();
-let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,factoryCredits=0,level=1,factoryLevel=1,xp=0,up={assembly_machine:0,conveyor:0,tax_office:0},channel,finalizing=false;
+let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,level=1,factoryLevel=1,xp=0,up={assembly_machine:0,conveyor:0,tax_office:0},channel,finalizing=false;
 function say(s){$('msg').textContent=s}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function duration(t){let n=Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
@@ -108,9 +108,9 @@ function showPage(p){['mine','work','upgrade'].forEach(x=>$(x).classList.toggle(
 $('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('work');$('navUpgrade').onclick=()=>showPage('upgrade');
 function shiftUI(){const end=session?.ends_at?new Date(session.ends_at).getTime():0,now=Date.now(),open=active&&end>0&&now>=end-30000&&now<=end+30000;$('shiftState').textContent=active?'● 근무 중 · '+(session?.factory_name||'다른 공장')+'에서 작업 중':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active);$('extend').disabled=!open||extensions>=3;$('extend').textContent=open?'5분 연장 선택':'종료 30초 전 연장 선택';$('leave').disabled=!active}
 function draw(){
- $('pl').textContent='Lv. '+level;$('total').textContent=fmt(profile?.total_production)+' C'.replace(' C','');$('credits').textContent=fmt(credits)+' C';$('fl').textContent='Lv.'+factoryLevel;$('factoryLevelLabel').textContent='공장 Lv.'+factoryLevel;$('fc').textContent=fmt(factoryCredits)+' C';$('fcUpgrade').textContent=fmt(factoryCredits)+' C';$('flUpgrade').textContent='Lv. '+factoryLevel;$('xp').textContent=fmt(xp)+' / '+fmt(factoryLevel*(factoryLevel+1)/2*1000);$('count').textContent=fmt(production);$('sales').textContent=fmt(sales)+' C';
+ $('pl').textContent='Lv. '+level;$('total').textContent=fmt(profile?.total_production)+' C'.replace(' C','');$('credits').textContent=fmt(credits)+' C';$('fl').textContent='Lv.'+factoryLevel;$('factoryLevelLabel').textContent='공장 Lv.'+factoryLevel;$('flUpgrade').textContent='Lv. '+factoryLevel;$('upgradeCredits').textContent=fmt(credits)+' C';$('xp').textContent=fmt(xp)+' / '+fmt(factoryLevel*(factoryLevel+1)/2*1000);$('count').textContent=fmt(production);$('sales').textContent=fmt(sales)+' C';
  const defs=[['assembly_machine','조립 기계','5레벨마다 클릭당 생산량 +1',l=>100*2**l],['conveyor','컨베이어','생산 대기 시간 감소',l=>150*(l+1)],['tax_office','세금 관리 설비','정산 시 세율 감소',l=>250*(l+1)**2]];
- $('upgrades').innerHTML=defs.map(([id,n,d,c])=>{let l=up[id]||0;return '<div class="upgrade"><h3>'+n+' · Lv.'+l+'</h3><p>'+d+'</p><div class="small muted">'+(l>=10?'최대 레벨':fmt(c(l))+' C')+'</div><button data-up="'+id+'" '+(l>=10||factoryCredits<c(l)?'disabled':'')+'>강화하기</button></div>'}).join('');
+ $('upgrades').innerHTML=defs.map(([id,n,d,c])=>{let l=up[id]||0;return '<div class="upgrade"><h3>'+n+' · Lv.'+l+'</h3><p>'+d+'</p><div class="small muted">'+(l>=10?'최대 레벨':fmt(c(l))+' C')+'</div><button data-up="'+id+'" '+(l>=10||credits<c(l)?'disabled':'')+'>강화하기</button></div>'}).join('');
  shiftUI();
 }
 async function getProfileNames(ids){if(!ids.length)return {};const {data,error}=await db.from('profiles').select('user_id,username,player_level').in('user_id',ids);if(error)throw error;return Object.fromEntries(data.map(p=>[p.user_id,p]))}
@@ -124,7 +124,7 @@ function drawLogs(rows,names){
 async function loadAll(){
  const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
  if(p.error)throw p.error;if(f.error)throw f.error;profile=p.data;factory=f.data;
- credits=profile.credits;level=profile.player_level;factoryCredits=factory.credits;factoryLevel=factory.factory_level;xp=factory.total_xp;$('factoryName').textContent=factory.name||'내 공장';
+ credits=profile.credits;level=profile.player_level;factoryLevel=factory.factory_level;xp=factory.total_xp;$('factoryName').textContent=factory.name||'내 공장';
  const [u,w,l]=await Promise.all([db.from('factory_upgrades').select('upgrade_type,level').eq('factory_id',factory.id),db.from('worker_sessions').select('*').eq('factory_id',factory.id).eq('status','active').order('started_at'),db.from('worker_sessions').select('*').eq('factory_id',factory.id).order('created_at',{ascending:false}).limit(12)]);
  if(u.error)throw u.error;if(w.error)throw w.error;if(l.error)throw l.error;
  up={assembly_machine:0,conveyor:0,tax_office:0};u.data.forEach(x=>up[x.upgrade_type]=x.level);
@@ -166,7 +166,7 @@ async function leaveShift(){
 }
 $('centralAction').onclick=()=>active?leaveShift():joinShift();$('join').onclick=joinShift;$('leave').onclick=leaveShift;
 $('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say('연장 실패: '+error.message);return}await loadAll();say('근무 시간이 5분 연장됐습니다.')};
-$('upgrades').onclick=async e=>{const b=e.target.closest('[data-up]');if(!b)return;b.disabled=true;const {data,error}=await db.rpc('buy_factory_upgrade',{p_upgrade_type:b.dataset.up});if(error){say('강화 실패: '+error.message);b.disabled=false;return}await loadAll();say('설비 강화 완료 · Lv.'+data.level)};
+$('upgrades').onclick=async e=>{const b=e.target.closest('[data-up]');if(!b)return;b.disabled=true;const {data,error}=await db.rpc('buy_factory_upgrade',{p_upgrade_type:b.dataset.up});if(error){say('강화 실패: '+(error.message.includes('insufficient_credits')?'보유 자산이 부족합니다.':error.message));b.disabled=false;return}await loadAll();say('설비 강화 완료 · Lv.'+data.level)};
 function placeParts(){const els=[...document.querySelectorAll('.part')],lefts=['7%','42%','75%'],tops=[112,178,112];els.forEach((el,i)=>{el.className='part rolling';el.style.display='grid';el.style.left=lefts[i];el.style.top=tops[i]+'px';el.style.width='54px';el.style.height='54px';el.dataset.count='1';el.dataset.icons=['⚙️','🔩','🧩'][i];el.textContent=el.dataset.icons})}
 function resetParts(){partsDone=0;partBusy=false;$('deskProgress').textContent='조립 진행: 0 / 3';placeParts()}
 function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createElement('i');s.className='spark';s.style.left=x-d.left+'px';s.style.top=y-d.top+'px';s.style.right='auto';$('fx').appendChild(s);setTimeout(()=>s.remove(),600)}
