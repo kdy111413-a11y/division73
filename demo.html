@@ -69,6 +69,13 @@ main{max-width:520px;padding:8px 12px 24px}
 <section id="mine" class="panel">
 <div class="screen-title"><div><div class="tag">MY FACTORY</div><h2>내 공장</h2></div><span class="small" style="color:var(--green)">● 운영 정보</span></div>
 <div class="row"><b id="factoryName">내 공장</b><span id="factoryLevelLabel" class="muted small">공장 Lv.1</span></div>
+<div class="notice" style="margin:10px 0">
+ <b>플레이어 이름 설정</b>
+ <div class="small muted" style="margin:5px 0 8px">공장 이름은 플레이어 이름에 맞춰 자동으로 변경됩니다.</div>
+ <input id="playerNameInput" type="text" maxlength="12" autocomplete="nickname" placeholder="플레이어 이름" style="width:100%;padding:12px;background:#101820;border:1px solid #344754;border-radius:10px;color:#edf3f5;font:inherit">
+ <div class="small muted" id="factoryNamePreview" style="margin:7px 0">공장 이름: -</div>
+ <button id="savePlayerName" class="secondary" style="width:100%;padding:10px">이름 저장</button>
+</div>
 <div class="factory"><div class="item"></div><div class="item"></div><div class="item"></div><div class="station"></div><div class="belt"></div></div>
 <div class="factory-summary"><div class="stat"><span class="small muted">작업 인원</span><b id="workerCount">0 / 3</b></div></div>
 <div class="section-head"><h3>현재 작업 현황</h3><span class="small muted">실시간 작업자 현황</span></div>
@@ -124,7 +131,7 @@ function drawLogs(rows,names){
 async function loadAll(){
  const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
  if(p.error)throw p.error;if(f.error)throw f.error;profile=p.data;factory=f.data;
- credits=profile.credits;level=profile.player_level;factoryLevel=factory.factory_level;xp=factory.total_xp;$('factoryName').textContent=factory.name||'내 공장';
+ credits=profile.credits;level=profile.player_level;factoryLevel=factory.factory_level;xp=factory.total_xp;$('factoryName').textContent=factory.name||'내 공장';$('playerNameInput').value=profile.username||'';$('factoryNamePreview').textContent='공장 이름: '+(profile.username||'플레이어')+'님의 공장';
  const [u,w,l]=await Promise.all([db.from('factory_upgrades').select('upgrade_type,level').eq('factory_id',factory.id),db.from('worker_sessions').select('*').eq('factory_id',factory.id).eq('status','active').order('started_at'),db.from('worker_sessions').select('*').eq('factory_id',factory.id).order('created_at',{ascending:false}).limit(12)]);
  if(u.error)throw u.error;if(w.error)throw w.error;if(l.error)throw l.error;
  up={assembly_machine:0,conveyor:0,tax_office:0};u.data.forEach(x=>up[x.upgrade_type]=x.level);
@@ -165,6 +172,23 @@ async function leaveShift(){
  catch(e){say('퇴근 실패: '+e.message)}finally{$('centralAction').disabled=false}
 }
 $('centralAction').onclick=()=>active?leaveShift():joinShift();$('join').onclick=joinShift;$('leave').onclick=leaveShift;
+$('playerNameInput').addEventListener('input',()=>{$('factoryNamePreview').textContent='공장 이름: '+($('playerNameInput').value.trim()||'플레이어')+'님의 공장'});
+$('savePlayerName').onclick=async()=>{
+ const b=$('savePlayerName'),name=$('playerNameInput').value.trim();
+ if(name.length<2||name.length>12){say('플레이어 이름은 2~12자로 입력해 주세요.');return}
+ if(/[<>]/.test(name)){say('이름에는 < 또는 > 문자를 사용할 수 없습니다.');return}
+ b.disabled=true;b.textContent='저장 중...';
+ try{
+  const {error:pe}=await db.from('profiles').update({username:name}).eq('user_id',user.id);
+  if(pe)throw pe;
+  const {error:fe}=await db.from('factories').update({name:name+'님의 공장'}).eq('owner_id',user.id);
+  if(fe)throw fe;
+  await loadAll();
+  $('factoryNamePreview').textContent='공장 이름: '+name+'님의 공장';
+  say('이름 저장 완료 · '+name+'님의 공장');
+ }catch(e){say('이름 저장 실패: '+e.message)}
+ finally{b.disabled=false;b.textContent='이름 저장'}
+};
 $('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say('연장 실패: '+error.message);return}await loadAll();say('근무 시간이 5분 연장됐습니다.')};
 $('upgrades').onclick=async e=>{const b=e.target.closest('[data-up]');if(!b)return;b.disabled=true;const {data,error}=await db.rpc('buy_factory_upgrade',{p_upgrade_type:b.dataset.up});if(error){say('강화 실패: '+(error.message.includes('insufficient_credits')?'보유 자산이 부족합니다.':error.message));b.disabled=false;return}await loadAll();say('설비 강화 완료 · Lv.'+data.level)};
 function placeParts(){const els=[...document.querySelectorAll('.part')],lefts=['7%','42%','75%'],tops=[112,178,112];els.forEach((el,i)=>{el.className='part rolling';el.style.display='grid';el.style.left=lefts[i];el.style.top=tops[i]+'px';el.style.width='54px';el.style.height='54px';el.dataset.count='1';el.dataset.icons=['⚙️','🔩','🧩'][i];el.textContent=el.dataset.icons})}
