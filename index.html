@@ -2,18 +2,78 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
 <title>Division 73</title>
 <style>
-body{margin:0;background:#101820;color:#edf3f5;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}
-main{max-width:620px;padding:28px;background:#1b2833;border:1px solid #344754;border-radius:18px;margin:20px}
-h1{letter-spacing:.08em}p{line-height:1.7;color:#b8c6cc}.tag{color:#e0ad58;font-size:12px;letter-spacing:.15em}
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2833;--line:#344754;--gold:#e0ad58;--muted:#a9bac3;--green:#69c49a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3f5;font:15px system-ui,-apple-system,sans-serif}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:13px 16px;background:var(--gold);color:#17212a;font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#2b3d49;color:#edf3f5;border:1px solid var(--line)}
+header{padding:18px 18px 10px;max-width:900px;margin:auto}.tag{font-size:10px;letter-spacing:.2em;color:var(--gold)}h1{font-size:25px;letter-spacing:.08em;margin:5px 0}main{max-width:900px;margin:auto;padding:10px 16px 40px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{flex:1;min-width:110px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stat{background:#14212a;border:1px solid var(--line);padding:12px;border-radius:12px;flex:1;min-width:100px}.stat b{display:block;font-size:20px;margin-top:4px}.field{display:block;width:100%;padding:13px;margin:8px 0;background:#101820;border:1px solid var(--line);border-radius:11px;color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.factory{overflow:hidden;position:relative;background:linear-gradient(180deg,#20313b,#17232c);height:190px;border-radius:14px;margin:14px 0;border:1px solid #3b515d}.belt{position:absolute;left:0;right:0;bottom:38px;height:13px;background:#657780;border-top:3px solid #9aabb1}.station{position:absolute;left:44%;bottom:51px;width:90px;height:82px;border:5px solid #91a6af;border-radius:12px 12px 4px 4px;background:#304854}.station:before{content:"ASSEMBLY";position:absolute;top:26px;left:5px;font-size:10px;color:#e7c47c}.item{position:absolute;bottom:52px;width:24px;height:24px;border-radius:5px;background:#d8a94f;box-shadow:inset -5px -4px #9b6d2f;animation:move 5s linear infinite}.item:nth-child(2){background:#7bb4c6;animation-delay:-1.7s}.item:nth-child(3){background:#9cc58a;animation-delay:-3.2s}@keyframes move{from{left:-30px}to{left:105%}}.worker{padding:10px 0;border-bottom:1px solid var(--line)}.worker:last-child{border:0}.notice{padding:11px;border-radius:10px;background:#14212a;color:var(--muted);margin-top:10px;line-height:1.5}#message{white-space:pre-wrap;margin:10px 0;color:var(--gold);min-height:20px}
 </style>
 </head>
-<body><main>
-<div class="tag">WORK TOGETHER, GROW TOGETHER.</div>
-<h1>DIVISION 73</h1>
-<p>협동 공장 시뮬레이션 게임 프로젝트입니다.</p>
-<p>현재 개발 준비 단계입니다. 계정, 공장, 멀티플레이 기능을 순서대로 구현하고 테스트할 예정입니다.</p>
-<p>이 페이지는 프로젝트 안내용이며, 아직 플레이 가능한 게임은 아닙니다.</p>
-</main></body></html>
+<body>
+<header><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></header>
+<main>
+<section id="auth" class="panel">
+<h2>게임 시작</h2><p class="muted small">계정 이메일과 비밀번호로 가입하거나 로그인하세요.</p>
+<input id="email" class="field" type="email" autocomplete="username" placeholder="이메일">
+<input id="password" class="field" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)">
+<div class="actions"><button id="signup">회원가입</button><button id="login" class="secondary">로그인</button></div>
+<div class="notice">현재 인증은 이메일 기반 초기 버전입니다. 원래 기획한 아이디 전용 로그인은 별도 인증 설계가 필요해 아직 적용하지 않았습니다.</div>
+</section>
+<section id="game" class="hidden">
+<div class="panel">
+<div class="row"><div><div class="tag">PLAYER PROFILE</div><h2 id="username">플레이어</h2></div><button id="logout" class="secondary">로그아웃</button></div>
+<div class="row"><div class="stat"><span class="muted small">플레이어 레벨</span><b id="playerLevel">Lv. 1</b></div><div class="stat"><span class="muted small">누적 생산</span><b id="totalProduction">0</b></div><div class="stat"><span class="muted small">공장 상태</span><b id="onlineStatus">확인 중</b></div></div>
+</div>
+<div class="tabs"><button id="myTab" class="secondary">내 공장</button><button id="workTab" class="secondary">작업하러 가기</button></div>
+<section id="myFactory" class="panel">
+<div class="tag">MY FACTORY</div><div class="row"><h2 id="factoryName">내 공장</h2><span id="factoryLevel" class="muted">공장 Lv.1</span></div>
+<div class="factory"><div class="item"></div><div class="item"></div><div class="item"></div><div class="station"></div><div class="belt"></div></div>
+<div class="row"><span class="muted small">작업 중인 인원</span><b id="workerCount">0 / 5</b></div><div id="workers"></div>
+<div class="notice">공장은 사장이 접속 중일 때만 작업자를 받을 수 있습니다. 이 화면은 현재 조립 라인 시각화와 접속 상태를 보여주는 초기 버전입니다.</div>
+</section>
+<section id="workFactory" class="panel hidden">
+<div class="tag">WORKER DISPATCH</div><h2>다른 공장에서 일하기</h2><p class="muted">접속 중이고 자리가 있는 다른 공장에 무작위로 배정됩니다.</p>
+<div id="workInfo" class="notice">현재 작업 중이 아닙니다.</div>
+<div class="actions"><button id="join">무작위 공장 배정</button><button id="extend" class="secondary" disabled>5분 연장</button><button id="leave" class="secondary" disabled>퇴근하기</button></div>
+</section>
+</section>
+<div id="message" role="status"></div>
+<footer class="muted small" style="text-align:center;padding:15px">Division 73 · Early Multiplayer Build</footer>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
+const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);let user=null,factory=null,session=null,heartbeat=null,refreshTimer=null,channel=null;
+function say(t){$('message').textContent=t||''}
+function showGame(on){$('auth').classList.toggle('hidden',on);$('game').classList.toggle('hidden',!on)}
+async function auth(mode){say('처리 중...');const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){say('이메일과 6자 이상의 비밀번호를 입력해 주세요.');return}
+const result=mode==='signup'?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+if(result.error){say(result.error.message);return}
+if(mode==='signup'&&!result.data.session){say('가입 요청 완료. 이메일 인증이 필요한 설정인지 확인해 주세요. 인증 후 로그인할 수 있습니다.');return}
+user=result.data.user;await loadGame();say('로그인 완료')}
+$('signup').onclick=()=>auth('signup');$('login').onclick=()=>auth('login');
+async function loadGame(){if(!user)return;showGame(true);
+const [p,f]=await Promise.all([db.from('profiles').select('*').eq('user_id',user.id).single(),db.from('factories').select('*').eq('owner_id',user.id).single()]);
+if(p.error||f.error){say('플레이어 정보를 불러오지 못했습니다: '+(p.error||f.error).message);return}
+factory=f.data;$('username').textContent=p.data.username;$('playerLevel').textContent='Lv. '+p.data.player_level;$('totalProduction').textContent=Number(p.data.total_production).toLocaleString();$('factoryName').textContent=factory.name;$('factoryLevel').textContent='공장 Lv.'+factory.factory_level;
+await setPresence(true);await refreshFactory();await refreshSession();
+if(heartbeat)clearInterval(heartbeat);heartbeat=setInterval(()=>setPresence(true),25000);
+if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(async()=>{await refreshFactory();await refreshSession()},7000);
+if(channel)await db.removeChannel(channel);channel=db.channel('division73-live-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'worker_sessions'},()=>refreshFactory()).on('postgres_changes',{event:'*',schema:'public',table:'factories'},()=>refreshFactory()).subscribe()}
+async function setPresence(on){const {error}=await db.rpc('set_factory_presence',{p_online:on});if(error&&on)say('공장 접속 상태 갱신 오류: '+error.message);$('onlineStatus').textContent=on?'온라인':'오프라인'}
+async function refreshFactory(){if(!factory)return;const {data,error}=await db.from('worker_sessions').select('id,worker_id,status,started_at,ends_at,production_count').eq('factory_id',factory.id).eq('status','active').order('started_at');if(error)return;$('workerCount').textContent=data.length+' / 5';$('workers').innerHTML=data.length?data.map((w,i)=>'<div class="worker">작업자 '+(i+1)+' · 생산 '+Number(w.production_count).toLocaleString()+'</div>').join(''):'<div class="muted small" style="padding:12px 0">아직 작업자가 없습니다.</div>'}
+async function refreshSession(){if(!user)return;const {data}=await db.from('worker_sessions').select('id,factory_id,ends_at,extensions_count,production_count').eq('worker_id',user.id).eq('status','active').maybeSingle();session=data||null;$('extend').disabled=!session;$('leave').disabled=!session;$('join').disabled=!!session;$('workInfo').textContent=session?'작업 중 · 연장 '+session.extensions_count+'/3 · 종료 예정 '+new Date(session.ends_at).toLocaleTimeString('ko-KR'):'현재 작업 중이 아닙니다.'}
+$('join').onclick=async()=>{say('공장을 찾는 중...');const {data,error}=await db.rpc('join_random_factory');if(error){say(error.message==='no_available_factory'?'지금은 배정 가능한 공장이 없습니다.':error.message);return}session={id:data.session_id};$('workInfo').textContent=data.factory_name+'에 배정되었습니다. 5분 동안 작업할 수 있습니다.';await refreshSession();say('공장 배정 완료')};
+$('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say(error.message);return}await refreshSession();say('5분 연장 완료')};
+$('leave').onclick=async()=>{if(!session)return;const {error}=await db.rpc('leave_work_session',{p_session_id:session.id});if(error){say(error.message);return}session=null;await refreshSession();say('퇴근 처리 완료')};
+$('myTab').onclick=()=>{$('myFactory').classList.remove('hidden');$('workFactory').classList.add('hidden')};$('workTab').onclick=()=>{$('myFactory').classList.add('hidden');$('workFactory').classList.remove('hidden')};
+$('logout').onclick=async()=>{if(heartbeat)clearInterval(heartbeat);if(refreshTimer)clearInterval(refreshTimer);if(channel)await db.removeChannel(channel);await setPresence(false);await db.auth.signOut();user=null;factory=null;session=null;showGame(false);say('로그아웃했습니다.')};
+db.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await loadGame()}});
+db.auth.onAuthStateChange(async(event,current)=>{if(event==='SIGNED_OUT'){showGame(false)}else if(event==='SIGNED_IN'&&current&&!user){user=current.user;await loadGame()}});
+</script>
+</body></html>
