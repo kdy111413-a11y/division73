@@ -100,13 +100,13 @@ const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
 const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString();
-let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,factoryCredits=0,level=1,factoryLevel=1,xp=0,up={assembly_machine:0,conveyor:0,tax_office:0},channel;
+let user,profile,factory,session=null,active=false,production=0,sales=0,extensions=0,credits=0,factoryCredits=0,level=1,factoryLevel=1,xp=0,up={assembly_machine:0,conveyor:0,tax_office:0},channel,finalizing=false;
 function say(s){$('msg').textContent=s}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function duration(t){let n=Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function showPage(p){['mine','work','upgrade'].forEach(x=>$(x).classList.toggle('hidden',x!==p));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade']].forEach(([b,x])=>$(b).classList.toggle('active',x===p))}
 $('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('work');$('navUpgrade').onclick=()=>showPage('upgrade');
-function shiftUI(){$('shiftState').textContent=active?'● 근무 중 · '+(session?.factory_name||'다른 공장')+'에서 작업 중':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active);$('extend').disabled=!active||extensions>=3;$('leave').disabled=!active}
+function shiftUI(){const end=session?.ends_at?new Date(session.ends_at).getTime():0,now=Date.now(),open=active&&end>0&&now>=end-30000&&now<=end+30000;$('shiftState').textContent=active?'● 근무 중 · '+(session?.factory_name||'다른 공장')+'에서 작업 중':'현재 미출근 상태입니다.';$('centralAction').textContent=active?'퇴근하기':'출근하기';$('centralAction').classList.toggle('on',active);$('extend').disabled=!open||extensions>=3;$('extend').textContent=open?'5분 연장 선택':'종료 30초 전 연장 선택';$('leave').disabled=!active}
 function draw(){
  $('pl').textContent='Lv. '+level;$('total').textContent=fmt(profile?.total_production)+' C'.replace(' C','');$('credits').textContent=fmt(credits)+' C';$('fl').textContent='Lv.'+factoryLevel;$('factoryLevelLabel').textContent='공장 Lv.'+factoryLevel;$('fc').textContent=fmt(factoryCredits)+' C';$('fcUpgrade').textContent=fmt(factoryCredits)+' C';$('flUpgrade').textContent='Lv. '+factoryLevel;$('xp').textContent=fmt(xp)+' / '+fmt(factoryLevel*(factoryLevel+1)/2*1000);$('count').textContent=fmt(production);$('sales').textContent=fmt(sales)+' C';
  const defs=[['assembly_machine','조립 기계','5레벨마다 클릭당 생산량 +1',l=>100*2**l],['conveyor','컨베이어','생산 대기 시간 감소',l=>150*(l+1)],['tax_office','세금 관리 설비','정산 시 세율 감소',l=>250*(l+1)**2]];
@@ -148,7 +148,8 @@ async function init(){
    .on('postgres_changes',{event:'*',schema:'public',table:'profiles',filter:'user_id=eq.'+user.id},()=>loadAll().catch(e=>say(e.message)))
    .subscribe();
   setInterval(()=>presence(true),25000);
-  setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});if(session){let left=Math.max(0,Math.ceil((new Date(session.ends_at)-Date.now())/60000));$('time').textContent=left+'분 남음'}},1000);
+  setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});if(session){let left=Math.max(0,Math.ceil((new Date(session.ends_at)-Date.now())/60000));$('time').textContent=left+'분 남음'}shiftUI()},1000);
+  setInterval(async()=>{if(!user||finalizing)return;finalizing=true;try{const {data,error}=await db.rpc('finalize_expired_work_session');if(!error&&data?.expired){await loadAll();say('연장 선택 시간이 지나 자동 퇴근 및 정산됐습니다.')}}finally{finalizing=false}},10000);
   await db.rpc('finalize_expired_work_session');await loadAll();
  }catch(e){console.error(e);$('connectionNotice').textContent='연결 오류: '+e.message;say('초기 연결 실패: '+e.message)}
 }
