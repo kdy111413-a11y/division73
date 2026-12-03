@@ -372,12 +372,12 @@ const componentCatalog={
  gear_basic:{icon:'⚙️',label:'톱니'},
  screw_basic:{icon:'🔩',label:'나사'}
 };
-let partsDone=0,partBusy=false,drag=null,partEls=[],componentEls=[],craftIndex=0,workPhase='craft';
+let partsDone=0,partBusy=false,drag=null,partEls=[],componentEls=[],toolEls=[],craftIndex=0,workPhase='craft';
 function activeRecipe(){return session?.assigned_recipe_key?workerRecipeDefs[session.assigned_recipe_key]||null:null}
 function setRecipe(){
  const r=activeRecipe();
  if(!r){$('recipeName').textContent='출근 후 레시피 배정';$('recipeFlow').textContent='공장 주인이 등록한 레시피가 여기에 표시됩니다.';}
- else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?'<span>🧱 철</span><b>+</b><span>🧱 철</span>':r.components.map(k=>'<span>'+(componentCatalog[k]?.icon||'□')+' '+(componentCatalog[k]?.label||k)+'</span>').join('<b>+</b>'))+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';}
+ else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?(session.assigned_recipe_key==='gear_basic'?'<span>🧱 철</span><b>+</b><span>⚙️ 톱니 틀</span>':session.assigned_recipe_key==='screw_basic'?'<span>🧱 철</span><b>+</b><span>🔩 나사 틀</span>':'<span>🧱 철</span><b>+</b><span>🧱 철</span>'):r.components.map(k=>'<span>'+(componentCatalog[k]?.icon||'□')+' '+(componentCatalog[k]?.label||k)+'</span>').join('<b>+</b>'))+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';}
  $('recipeCard').classList.remove('recipe-enter');void $('recipeCard').offsetWidth;$('recipeCard').classList.add('recipe-enter');
 }
 function bindPartEvents(el){
@@ -389,20 +389,28 @@ function bindPartEvents(el){
 function addPart(material,icon,label,left,top,extraClass=''){
  const el=document.createElement('div');el.className='part '+extraClass;el.dataset.material=material;el.style.left=left+'px';el.style.top=top+'px';el.innerHTML='<span>'+icon+'</span><small>'+label+'</small>';$('parts').appendChild(el);bindPartEvents(el);return el;
 }
-function spawnIronPair(){
- const a=addPart('iron','🧱','철',18,76,'rolling'),b=addPart('iron','🧱','철',112,76,'rolling');
- partEls=[...componentEls,a,b];
+function spawnCraftMaterials(key){
+ const iron=addPart('iron','🧱','철',18,76,'rolling');
+ const toolKey=key==='gear_basic'?'gear_mold':key==='screw_basic'?'screw_mold':null;
+ const materials=[iron];
+ if(toolKey){
+  const info=toolKey==='gear_mold'?{icon:'⚙️',label:'톱니 틀'}:{icon:'🔩',label:'나사 틀'};
+  let tool=toolEls.find(x=>x.dataset.material===toolKey&&x.style.display!=='none');
+  if(!tool){tool=addPart(toolKey,info.icon,info.label,112,76,'');toolEls.push(tool)}
+  materials.push(tool);
+ }else materials.push(addPart('iron','🧱','철',112,76,'rolling'));
+ partEls=[...new Set([...componentEls,...toolEls.filter(x=>x.style.display!=='none'),...materials])];
 }
 function placeParts(){
- $('parts').innerHTML='';partEls=[];componentEls=[];
+ $('parts').innerHTML='';partEls=[];componentEls=[];toolEls=[];
  const r=activeRecipe();if(!r)return;
- spawnIronPair();
+ spawnCraftMaterials(r.stage===1?session.assigned_recipe_key:r.components[0]);
 }
 function resetParts(){
- partsDone=0;partBusy=false;craftIndex=0;workPhase='craft';componentEls=[];
+ partsDone=0;partBusy=false;craftIndex=0;workPhase='craft';componentEls=[];toolEls=[];
  setRecipe();const r=activeRecipe();
  $('deskProgress').textContent=r?(r.stage===1?'제작 진행: 0 / 1':'하위 부품 제작: 0 / '+r.components.length):'레시피 배정 대기';
- $('deskHint').textContent=r?(r.stage===1?'철 2개를 끌어다 합쳐 '+r.productName+'을 제작하세요.':'철 2개씩 결합해 필요한 하위 부품을 순서대로 제작하세요. 부품을 모두 만들면 직접 최종 조립합니다.'):'다른 공장에 출근하면 등록된 레시피가 배정됩니다.';
+ $('deskHint').textContent=r?(r.stage===1?(session.assigned_recipe_key==='gear_basic'?'철과 톱니 틀을 결합해 톱니를 제작하세요.':session.assigned_recipe_key==='screw_basic'?'철과 나사 틀을 결합해 나사를 제작하세요.':'철 2개를 결합해 금속판을 제작하세요.'):'레시피에 맞는 재료를 결합해 하위 부품을 순서대로 제작하세요. 부품을 모두 만들면 직접 최종 조립합니다.'):'다른 공장에 출근하면 등록된 레시피가 배정됩니다.';
  placeParts();
 }
 function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createElement('i');s.className='spark';s.style.left=x-d.left+'px';s.style.top=y-d.top+'px';s.style.right='auto';$('fx').appendChild(s);setTimeout(()=>s.remove(),600)}
@@ -416,16 +424,21 @@ async function completeProduct(){
 async function combineMaterials(src,tgt){
  const r=activeRecipe();if(!r||partBusy)return;
  if(workPhase==='craft'){
-  if(src.dataset.material!=='iron'||tgt.dataset.material!=='iron'){say('하위 부품은 철 2개를 결합해 제작합니다.');return;}
-  partBusy=true;src.style.display='none';tgt.style.display='none';
+  const key=r.stage===1?session.assigned_recipe_key:r.components[craftIndex];
+  const requiredTool=key==='gear_basic'?'gear_mold':key==='screw_basic'?'screw_mold':null;
+  const valid=requiredTool?((src.dataset.material==='iron'&&tgt.dataset.material===requiredTool)||(tgt.dataset.material==='iron'&&src.dataset.material===requiredTool)):(src.dataset.material==='iron'&&tgt.dataset.material==='iron');
+  if(!valid){say(requiredTool?(key==='gear_basic'?'철과 톱니 틀을 결합해야 합니다.':'철과 나사 틀을 결합해야 합니다.'):'금속판은 철 2개를 결합해야 합니다.');return;}
+  partBusy=true;
+  if(requiredTool)(src.dataset.material==='iron'?src:tgt).style.display='none';
+  else{src.style.display='none';tgt.style.display='none';}
   if(r.stage===1){await completeProduct();return;}
-  const key=r.components[craftIndex],part=componentCatalog[key];
+  const part=componentCatalog[key];
   const made=addPart(key,part.icon,part.label,18+craftIndex*76,170,'merged assembled');
   componentEls.push(made);craftIndex++;partsDone=craftIndex;
   if(craftIndex<r.components.length){
-   partBusy=false;spawnIronPair();$('deskProgress').textContent='하위 부품 제작: '+craftIndex+' / '+r.components.length;$('deskHint').textContent=part.label+' 제작 완료. 다음 하위 부품을 만들려면 철 2개를 결합하세요.';return;
+   partBusy=false;spawnCraftMaterials(r.components[craftIndex]);$('deskProgress').textContent='하위 부품 제작: '+craftIndex+' / '+r.components.length;$('deskHint').textContent=part.label+' 제작 완료. 다음 하위 부품을 레시피에 맞게 제작하세요.';return;
   }
-  workPhase='assembly';partEls=[...componentEls];partBusy=false;$('deskProgress').textContent='하위 부품 제작 완료: '+r.components.length+' / '+r.components.length;$('deskHint').textContent='모든 하위 부품을 만들었습니다. 앞의 두 부품을 직접 결합하고, 남은 부품과 다시 결합하세요.';return;
+  workPhase='assembly';toolEls.forEach(x=>x.style.display='none');partEls=[...componentEls];partBusy=false;$('deskProgress').textContent='하위 부품 제작 완료: '+r.components.length+' / '+r.components.length;$('deskHint').textContent='모든 하위 부품을 만들었습니다. 앞의 두 부품을 직접 결합하고, 남은 부품과 다시 결합하세요.';return;
  }
  if(workPhase==='assembly'){
   const expected=r.components.slice(0,2).sort(),pair=[src.dataset.material,tgt.dataset.material].sort();
