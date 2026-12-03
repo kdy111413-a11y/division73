@@ -63,7 +63,23 @@ main{max-width:520px;padding:8px 12px 24px}
 .loading-title{font-size:21px;font-weight:900;color:#f4d18d}
 .loading-sub{font-size:13px;color:#a9bac3}
 .kick-btn{padding:7px 9px;border-radius:9px;background:#633d3a;color:#ffe4df;border:1px solid #9a625b;font-size:11px;white-space:nowrap}
-.recipe-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.recipe-tool{background:#14212a;border:1px solid var(--line);border-radius:12px;padding:12px}.recipe-tool h3{font-size:14px;margin:0 0 6px}.recipe-tool p{font-size:11px;margin:0;color:var(--muted);line-height:1.4}.recipe-collection{display:grid;gap:8px;margin-top:10px}.recipe-owned{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#14212a;border:1px solid var(--line);border-radius:12px;padding:11px}.recipe-owned b{font-size:13px}.recipe-owned small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}.recipe-owned input{width:20px;height:20px;accent-color:#e0ad58}.recipe-actions{display:flex;gap:8px;margin-top:12px}.recipe-actions button{flex:1}.recipe-result{padding:12px;border:1px solid #987a42;background:#302919;border-radius:12px;margin-top:10px}.recipe-result b{color:#f5d28d}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script></head><body>
+.recipe-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.recipe-tool{background:#14212a;border:1px solid var(--line);border-radius:12px;padding:12px}.recipe-tool h3{font-size:14px;margin:0 0 6px}.recipe-tool p{font-size:11px;margin:0;color:var(--muted);line-height:1.4}.recipe-collection{display:grid;gap:8px;margin-top:10px}.recipe-owned{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#14212a;border:1px solid var(--line);border-radius:12px;padding:11px}.recipe-owned b{font-size:13px}.recipe-owned small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}.recipe-owned input{width:20px;height:20px;accent-color:#e0ad58}.recipe-actions{display:flex;gap:8px;margin-top:12px}.recipe-actions button{flex:1}.recipe-result{padding:12px;border:1px solid #987a42;background:#302919;border-radius:12px;margin-top:10px}.recipe-result b{color:#f5d28d}
+.recipe-draw-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 35%,#26394b 0%,#101820 55%,#080d12 100%);color:#fff;text-align:center}
+.recipe-draw-overlay.show{display:flex;animation:drawFade .35s ease both}
+.recipe-draw-panel{width:min(100%,520px);min-height:min(76vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border:1px solid rgba(226,190,120,.4);border-radius:22px;padding:28px 22px;background:linear-gradient(160deg,rgba(31,48,61,.96),rgba(10,17,23,.98));box-shadow:0 24px 90px #0009}
+.recipe-draw-kicker{font-size:12px;letter-spacing:.22em;color:#e4c17f;font-weight:800}
+.recipe-draw-orb{width:156px;height:156px;border-radius:50%;display:grid;place-items:center;font-size:64px;border:2px solid #d8b66e;background:radial-gradient(circle,#fff3c8 0%,#d5a64e 20%,#394e60 68%,#101820 100%);box-shadow:0 0 24px #e5bd6a88,inset 0 0 30px #fff6;animation:drawPulse 1s ease-in-out infinite}
+.recipe-draw-overlay.revealed .recipe-draw-orb{animation:drawPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.recipe-draw-name{font-size:clamp(28px,8vw,42px);font-weight:950;letter-spacing:-.04em}
+.recipe-draw-desc{font-size:14px;line-height:1.6;color:#d3dce4;max-width:340px}
+.recipe-draw-status{font-size:13px;color:#e4c17f;min-height:20px}
+.recipe-draw-probs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12px;color:#c7d0d8}
+.recipe-draw-probs span{padding:7px 10px;border:1px solid #ffffff22;border-radius:99px;background:#ffffff0c}
+.recipe-draw-close{width:100%;max-width:280px;padding:14px;border:0;border-radius:12px;background:#d7ae65;color:#1a2026;font-weight:900;font-size:15px}
+@keyframes drawFade{from{opacity:0}to{opacity:1}}
+@keyframes drawPulse{50%{transform:scale(1.07);filter:brightness(1.3)}}
+@keyframes drawPop{0%{transform:scale(.5);opacity:.3}75%{transform:scale(1.16)}100%{transform:scale(1);opacity:1}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script></head><body>
 <div id="loadingOverlay" class="loading-overlay" aria-live="polite"><div class="loading-spinner"></div><div class="loading-title" id="loadingTitle">접속 중...</div><div class="loading-sub" id="loadingSub">잠시만 기다려 주세요.</div></div>
 <header style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></div><button id="logout" class="secondary" style="padding:9px 12px;font-size:12px;white-space:nowrap">로그아웃</button></header>
 <div class="hud"><div class="hud-grid">
@@ -131,6 +147,9 @@ const recipeCatalog={
 gear_basic:{name:'톱니',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
 screw_basic:{name:'나사',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
 plate_basic:{name:'금속판',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
+ rod_basic:{name:'금속봉',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
+ spring_basic:{name:'스프링',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
+ ring_basic:{name:'금속링',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
 bearing_assembly:{name:'베어링',stage:2,materials:['금속판','톱니','나사'],desc:'금속판 → 톱니 → 나사 순서로 조립.'},
 pulley_assembly:{name:'도르래',stage:2,materials:['톱니','나사','톱니'],desc:'톱니 → 나사 → 톱니 순서로 조립.'},
 hinge_assembly:{name:'경첩',stage:2,materials:['금속판','나사','나사'],desc:'금속판 → 나사 → 나사 순서로 조립.'}
@@ -221,11 +240,33 @@ $('savePlayerName').onclick=async()=>{
  }catch(e){say('이름 저장 실패: '+e.message)}
  finally{b.disabled=false;b.textContent='이름 저장'}
 };
+async function revealRecipeDraw(data){
+ const overlay=$('recipeDrawOverlay'),orb=$('drawRevealOrb'),status=$('drawRevealStatus'),name=$('drawRevealName'),desc=$('drawRevealDesc'),close=$('closeRecipeReveal');
+ const r=recipeCatalog[data.recipe_key];
+ overlay.classList.add('show');overlay.classList.remove('revealed');
+ orb.textContent='✦';status.textContent='연구 장치를 가동하고 있습니다...';name.textContent='레시피 연구';desc.textContent='새로운 제조법을 분석하고 있습니다.';close.style.display='none';
+ await new Promise(resolve=>setTimeout(resolve,1700));
+ overlay.classList.add('revealed');
+ orb.textContent=data.stage===1?'⚙️':'🏭';
+ status.textContent=data.duplicate?'중복 레시피':'새로운 레시피 발견';
+ name.textContent=r?.name||data.recipe_name;
+ desc.textContent=data.duplicate?'이미 보유한 레시피입니다. 중복 보상은 현재 제공되지 않습니다.':(r?.desc||'새로운 레시피를 획득했습니다.');
+ desc.textContent+=(data.stage===1?' · 1차 레시피':' · 2차 레시피');
+ close.style.display='block';
+ close.onclick=()=>{overlay.classList.remove('show');};
+}
 $('drawRecipe').onclick=async()=>{
  const b=$('drawRecipe');b.disabled=true;b.textContent='연구 중...';
- try{const {data,error}=await db.rpc('draw_factory_recipe');if(error)throw error;await loadRecipeData();const r=recipeCatalog[data.recipe_key];$('recipeDrawResult').classList.remove('hidden');$('recipeDrawResult').className='recipe-result';$('recipeDrawResult').innerHTML='<b>새 레시피 획득!</b><div style="font-size:18px;font-weight:900;margin-top:5px">'+(r?.name||data.recipe_name)+'</div><small>남은 보유 자산: '+fmt(data.remaining_credits)+' C</small>';$('recipeManageMsg').textContent='새 레시피를 획득했습니다. 공장에 등록하려면 아래에서 선택하세요.';say('레시피 획득: '+(r?.name||data.recipe_name))}
- catch(e){const messages={insufficient_credits:'보유 자산이 부족합니다.',all_recipes_owned:'현재 연구 가능한 2차 레시피를 모두 획득했습니다.'};$('recipeManageMsg').textContent=messages[e.message]||('연구 실패: '+e.message)}
- finally{b.disabled=false;b.textContent='레시피 연구하기 · 100 C'}
+ try{
+  const {data,error}=await db.rpc('draw_factory_recipe');if(error)throw error;
+  await loadRecipeData();
+  await revealRecipeDraw(data);
+  $('recipeManageMsg').textContent=data.duplicate?'중복 레시피가 나왔습니다. 현재 중복 보상은 없습니다.':'새 레시피를 획득했습니다. 공장에 등록하려면 아래에서 선택하세요.';
+  say(data.duplicate?'중복 레시피 · 보상 없음':'레시피 획득: '+(recipeCatalog[data.recipe_key]?.name||data.recipe_name));
+ }catch(e){
+  const messages={insufficient_credits:'보유 자산이 부족합니다.'};
+  $('recipeManageMsg').textContent=messages[e.message]||('연구 실패: '+e.message);
+ }finally{b.disabled=false;b.textContent='레시피 연구하기 · 100 C'}
 };
 $('saveFactoryRecipes').onclick=async()=>{
  const b=$('saveFactoryRecipes'),selected=[...$('recipeCollection').querySelectorAll('[data-recipe-select]:checked')].map(x=>x.dataset.recipeSelect);
@@ -294,4 +335,14 @@ document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hi
 window.addEventListener('pagehide',()=>{if(user){try{fetch(SUPABASE_URL+'/rest/v1/rpc/set_factory_presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_online:false})})}catch(e){}if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
 db.auth.onAuthStateChange((e,s)=>{if(s?.access_token)authToken=s.access_token;if(e==='SIGNED_OUT')location.href='/'});
 init();
-</script></body></html>
+</script><div id="recipeDrawOverlay" class="recipe-draw-overlay" role="dialog" aria-modal="true" aria-labelledby="drawRevealName">
+ <div class="recipe-draw-panel">
+  <div class="recipe-draw-kicker">DIVISION 73 · RESEARCH LAB</div>
+  <div id="drawRevealOrb" class="recipe-draw-orb">?</div>
+  <div id="drawRevealStatus" class="recipe-draw-status">연구 장치를 가동하고 있습니다...</div>
+  <div id="drawRevealName" class="recipe-draw-name">레시피 연구</div>
+  <div id="drawRevealDesc" class="recipe-draw-desc">새로운 제조법을 분석하고 있습니다.</div>
+  <div class="recipe-draw-probs"><span>1차 레시피 70%</span><span>2차 레시피 30%</span></div>
+  <button id="closeRecipeReveal" class="recipe-draw-close" style="display:none">확인</button>
+ </div>
+</div></body></html>
