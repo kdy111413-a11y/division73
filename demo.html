@@ -120,9 +120,9 @@ main{max-width:520px;padding:8px 12px 24px}
 </section>
 <section id="upgrade" class="panel hidden">
 <div class="tag">FACTORY DEVELOPMENT</div><h2>연구소 · 레시피 관리</h2>
-<div class="notice">연구소에서 레시피를 획득하고, 내 공장에서 사용할 레시피를 최대 3개 등록할 수 있습니다. 현재는 1차·2차 레시피만 준비되어 있습니다.</div>
+<div class="notice">연구소에서 레시피를 획득하고, 내 공장에서 사용할 레시피를 최대 3개 등록할 수 있습니다. 현재는 기존 1차 레시피와 2차 레시피를 준비하고 있습니다.</div>
 <div class="recipe-tools"><div class="recipe-tool"><h3>🔬 레시피 연구</h3><p>무작위 2차 레시피를 연구합니다.<br>1회 연구 비용: 100 C</p></div><div class="recipe-tool"><h3>🏭 공장 등록</h3><p>보유한 레시피 중 최대 3개를 선택해 공장에 등록합니다.</p></div></div>
-<div class="row"><b>연구소</b><span class="small muted">미보유 2차 레시피 중 무작위</span></div><button id="drawRecipe" style="width:100%;margin-top:9px">레시피 연구하기 · 100 C</button><div id="recipeDrawResult" class="hidden"></div>
+<div class="row"><b>연구소</b><span class="small muted">2차 레시피 중 무작위</span></div><button id="drawRecipe" style="width:100%;margin-top:9px">레시피 연구하기 · 100 C</button><div id="recipeDrawResult" class="hidden"></div>
 <div class="section-head"><h3>내 레시피 보관함</h3><span id="recipeOwnedCount" class="small muted">불러오는 중...</span></div><div id="recipeCollection" class="recipe-collection"><div class="notice">레시피를 불러오는 중...</div></div>
 <div class="recipe-actions"><button id="saveFactoryRecipes">공장에 등록하기</button></div><div id="recipeManageMsg" class="notice">선택한 레시피는 내 공장에 등록됩니다.</div></section>
 <div id="msg"></div><div class="small muted" style="text-align:center;padding:10px">Division 73 · Online Multiplayer · 서버 저장</div>
@@ -147,9 +147,6 @@ const recipeCatalog={
 gear_basic:{name:'톱니',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
 screw_basic:{name:'나사',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
 plate_basic:{name:'금속판',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
- rod_basic:{name:'금속봉',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
- spring_basic:{name:'스프링',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
- ring_basic:{name:'금속링',stage:1,materials:['철','철'],desc:'철 2개를 가공해 만드는 기본 부품.'},
 bearing_assembly:{name:'베어링',stage:2,materials:['금속판','톱니','나사'],desc:'금속판 → 톱니 → 나사 순서로 조립.'},
 pulley_assembly:{name:'도르래',stage:2,materials:['톱니','나사','톱니'],desc:'톱니 → 나사 → 톱니 순서로 조립.'},
 hinge_assembly:{name:'경첩',stage:2,materials:['금속판','나사','나사'],desc:'금속판 → 나사 → 나사 순서로 조립.'}
@@ -247,11 +244,11 @@ async function revealRecipeDraw(data){
  orb.textContent='✦';status.textContent='연구 장치를 가동하고 있습니다...';name.textContent='레시피 연구';desc.textContent='새로운 제조법을 분석하고 있습니다.';close.style.display='none';
  await new Promise(resolve=>setTimeout(resolve,1700));
  overlay.classList.add('revealed');
- orb.textContent=data.stage===1?'⚙️':'🏭';
+ orb.textContent='🏭';
  status.textContent=data.duplicate?'중복 레시피':'새로운 레시피 발견';
  name.textContent=r?.name||data.recipe_name;
  desc.textContent=data.duplicate?'이미 보유한 레시피입니다. 중복 보상은 현재 제공되지 않습니다.':(r?.desc||'새로운 레시피를 획득했습니다.');
- desc.textContent+=(data.stage===1?' · 1차 레시피':' · 2차 레시피');
+ desc.textContent+=' · 2차 레시피';
  close.style.display='block';
  close.onclick=()=>{overlay.classList.remove('show');};
 }
@@ -342,7 +339,7 @@ init();
   <div id="drawRevealStatus" class="recipe-draw-status">연구 장치를 가동하고 있습니다...</div>
   <div id="drawRevealName" class="recipe-draw-name">레시피 연구</div>
   <div id="drawRevealDesc" class="recipe-draw-desc">새로운 제조법을 분석하고 있습니다.</div>
-  <div class="recipe-draw-probs"><span>1차 레시피 70%</span><span>2차 레시피 30%</span></div>
+  <div class="recipe-draw-probs"><span>2차 레시피 100%</span></div>
   <button id="closeRecipeReveal" class="recipe-draw-close" style="display:none">확인</button>
  </div>
 </div></body></html>
