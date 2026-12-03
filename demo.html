@@ -359,56 +359,63 @@ $('saveFactoryRecipes').onclick=async()=>{
 $('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('extend_work_session',{p_session_id:session.id});if(error){say('연장 기능은 종료됐습니다.');return}await loadAll()};
 $('workerList').addEventListener('click',async e=>{const b=e.target.closest('[data-kick]');if(!b)return;const id=b.dataset.kick;if(!confirm('이 작업자를 추방할까요? 지금까지의 급여는 정산됩니다.'))return;b.disabled=true;b.textContent='처리중...';try{const {data,error}=await db.rpc('kick_worker',{p_session_id:id});if(error)throw error;await loadAll();say('작업자를 추방하고 급여 '+fmt(data.worker_payout)+' C를 정산했습니다.')}catch(err){say('추방 실패: '+err.message);b.disabled=false;b.textContent='추방'}});
 
-const recipes=[
- {key:'screw',name:'나사 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'screw_mold',icon:'🔩',label:'나사틀'}],product:'🔩',productName:'나사'},
- {key:'gear',name:'톱니바퀴 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'gear_mold',icon:'⚙️',label:'기어틀'}],product:'⚙️',productName:'톱니바퀴'}
-];
-let currentRecipe=0,partsDone=0,partBusy=false,drag=null,partEls=[];
+const workerRecipeDefs={
+ gear_basic:{name:'톱니 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'iron',icon:'🧱',label:'철'}],product:'⚙️',productName:'톱니'},
+ screw_basic:{name:'나사 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'iron',icon:'🧱',label:'철'}],product:'🔩',productName:'나사'},
+ plate_basic:{name:'금속판 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'iron',icon:'🧱',label:'철'}],product:'▰',productName:'금속판'},
+ bearing_assembly:{name:'베어링 제작',materials:[{id:'plate_basic',icon:'▰',label:'금속판'},{id:'gear_basic',icon:'⚙️',label:'톱니'},{id:'screw_basic',icon:'🔩',label:'나사'}],product:'🔘',productName:'베어링'},
+ pulley_assembly:{name:'도르래 제작',materials:[{id:'gear_basic',icon:'⚙️',label:'톱니'},{id:'screw_basic',icon:'🔩',label:'나사'},{id:'gear_basic',icon:'⚙️',label:'톱니'}],product:'🛞',productName:'도르래'},
+ hinge_assembly:{name:'경첩 제작',materials:[{id:'plate_basic',icon:'▰',label:'금속판'},{id:'screw_basic',icon:'🔩',label:'나사'},{id:'screw_basic',icon:'🔩',label:'나사'}],product:'🦾',productName:'경첩'}
+};
+let partsDone=0,partBusy=false,drag=null,partEls=[];
+function activeRecipe(){return session?.assigned_recipe_key?workerRecipeDefs[session.assigned_recipe_key]||null:null}
 function setRecipe(){
- const r=recipes[currentRecipe];$('recipeName').textContent=r.name;
- $('recipeFlow').innerHTML=r.materials.map(m=>'<span>'+m.icon+' '+m.label+'</span>').join('<b>+</b>')+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';
+ const r=activeRecipe();
+ if(!r){$('recipeName').textContent='출근 후 레시피 배정';$('recipeFlow').textContent='공장 주인이 등록한 레시피가 여기에 표시됩니다.';}
+ else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=r.materials.map(m=>'<span>'+m.icon+' '+m.label+'</span>').join('<b>+</b>')+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';}
  $('recipeCard').classList.remove('recipe-enter');void $('recipeCard').offsetWidth;$('recipeCard').classList.add('recipe-enter');
 }
-function placeParts(){
- const r=recipes[currentRecipe],desk=$('desk'),w=desk.clientWidth,h=desk.clientHeight;
- const positions=[];
- r.materials.forEach(()=>{
-  let pos,tries=0;
-  do{
-   pos={x:Math.round(12+Math.random()*Math.max(1,w-82)),y:Math.round(72+Math.random()*Math.max(1,h-145))};
-   tries++;
-  }while(positions.some(q=>Math.hypot(q.x-pos.x,q.y-pos.y)<105)&&tries<40);
-  positions.push(pos);
- });
- $('parts').innerHTML=r.materials.map((p,i)=>'<div class="part rolling" data-material="'+p.id+'" aria-label="'+p.label+'" style="left:'+positions[i].x+'px;top:'+positions[i].y+'px;animation-delay:'+(i*.16)+'s"><span>'+p.icon+'</span><small>'+p.label+'</small></div>').join('');
- partEls=[...document.querySelectorAll('.part')];
- partEls.forEach(el=>{
-  el.addEventListener('pointerdown',e=>{if(!active||partBusy||el.style.display==='none')return;e.preventDefault();let r=el.getBoundingClientRect(),d=$('desk').getBoundingClientRect();drag={el,ox:e.clientX-r.left,oy:e.clientY-r.top,d};el.classList.add('dragging');el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(!drag||drag.el!==el)return;el.style.left=Math.max(0,Math.min(drag.d.width-el.offsetWidth,e.clientX-drag.d.left-drag.ox))+'px';el.style.top=Math.max(55,Math.min(drag.d.height-el.offsetHeight,e.clientY-drag.d.top-drag.oy))+'px'});
-  el.addEventListener('pointerup',()=>{if(!drag||drag.el!==el)return;drag=null;el.classList.remove('dragging');let r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=partEls.find(o=>o!==el&&o.style.display!=='none'&&(()=>{let q=o.getBoundingClientRect();return cx>=q.left-24&&cx<=q.right+24&&cy>=q.top-24&&cy<=q.bottom+24})());if(t)combineMaterials(el,t);else say('다른 재료 위에 겹치도록 놓으세요.')});
-  el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
- });
+function bindPartEvents(el){
+ el.addEventListener('pointerdown',e=>{if(!active||partBusy||el.style.display==='none')return;e.preventDefault();let r=el.getBoundingClientRect(),d=$('desk').getBoundingClientRect();drag={el,ox:e.clientX-r.left,oy:e.clientY-r.top,d};el.classList.add('dragging');el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!drag||drag.el!==el)return;el.style.left=Math.max(0,Math.min(drag.d.width-el.offsetWidth,e.clientX-drag.d.left-drag.ox))+'px';el.style.top=Math.max(55,Math.min(drag.d.height-el.offsetHeight,e.clientY-drag.d.top-drag.oy))+'px'});
+ el.addEventListener('pointerup',()=>{if(!drag||drag.el!==el)return;drag=null;el.classList.remove('dragging');let r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=partEls.find(o=>o!==el&&o.style.display!=='none'&&(()=>{let q=o.getBoundingClientRect();return cx>=q.left-24&&cx<=q.right+24&&cy>=q.top-24&&cy<=q.bottom+24})());if(t)combineMaterials(el,t);else say('다른 재료 위에 겹치도록 놓으세요.')});
+ el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
 }
-function resetParts(nextRecipe=false){
- if(nextRecipe)currentRecipe=(currentRecipe+1)%recipes.length;
- partsDone=0;partBusy=false;setRecipe();$('deskProgress').textContent='조립 진행: 0 / 2';$('deskHint').textContent='왼쪽에서 들어온 레시피 재료 2개를 끌어다 합치세요.';placeParts();
+function placeParts(){
+ const r=activeRecipe(),desk=$('desk');if(!r){$('parts').innerHTML='';partEls=[];return;}
+ const w=desk.clientWidth,h=desk.clientHeight,positions=[];
+ r.materials.forEach(()=>{let pos,tries=0;do{pos={x:Math.round(12+Math.random()*Math.max(1,w-82)),y:Math.round(72+Math.random()*Math.max(1,h-145))};tries++;}while(positions.some(q=>Math.hypot(q.x-pos.x,q.y-pos.y)<85)&&tries<50);positions.push(pos)});
+ $('parts').innerHTML=r.materials.map((p,i)=>'<div class="part rolling" data-material="'+p.id+'" aria-label="'+p.label+'" style="left:'+positions[i].x+'px;top:'+positions[i].y+'px;animation-delay:'+(i*.16)+'s"><span>'+p.icon+'</span><small>'+p.label+'</small></div>').join('');
+ partEls=[...$('parts').querySelectorAll('.part')];partEls.forEach(bindPartEvents);
+}
+function resetParts(){
+ partsDone=0;partBusy=false;setRecipe();const r=activeRecipe();$('deskProgress').textContent=r?'조립 진행: 0 / '+(r.materials.length===3?'2':'1'):'레시피 배정 대기';$('deskHint').textContent=r?(r.materials.length===3?'표시된 세 재료 중 앞의 두 재료를 먼저 결합하고, 남은 재료와 다시 결합하세요.':'표시된 철 2개를 끌어다 합치세요.'):'다른 공장에 출근하면 등록된 레시피가 배정됩니다.';placeParts();
 }
 function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createElement('i');s.className='spark';s.style.left=x-d.left+'px';s.style.top=y-d.top+'px';s.style.right='auto';$('fx').appendChild(s);setTimeout(()=>s.remove(),600)}
 async function completeProduct(){
- partBusy=true;const r=recipes[currentRecipe],el=document.createElement('div');el.className='part finished';el.innerHTML='<span>'+r.product+'</span><small>'+r.productName+'</small>';el.style.left='calc(50% - 59px)';el.style.top='112px';$('parts').appendChild(el);
- $('deskProgress').textContent='조립 진행: 2 / 2 · '+r.productName+' 완성';$('deskHint').textContent=r.productName+' 제작 성공! 서버에 생산 기록을 저장합니다.';spark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);
- try{const {data,error}=await db.rpc('record_production_click');if(error)throw error;production=data.session_quantity;sales=data.session_gross;level=data.player_level;factoryLevel=data.factory_level;xp=data.factory_xp;await db.rpc('set_assembly_stage',{p_stage:0});const fx=document.createElement('div');fx.className='money-fx';fx.textContent='+'+fmt(data.gross_added)+' C';$('fx').appendChild(fx);setTimeout(()=>fx.remove(),1000);await loadAll();say(r.productName+' 제작 완료 · 생산 '+data.quantity_added+'개 · 매출 '+fmt(data.gross_added)+' C');setTimeout(()=>resetParts(true),1100)}
+ const r=activeRecipe();if(!r){partBusy=false;say('공장에서 등록한 레시피를 불러오지 못했습니다.');return;}
+ partBusy=true;const el=document.createElement('div');el.className='part finished';el.innerHTML='<span>'+r.product+'</span><small>'+r.productName+'</small>';el.style.left='calc(50% - 59px)';el.style.top='112px';$('parts').appendChild(el);
+ $('deskProgress').textContent='조립 완료 · '+r.productName;$('deskHint').textContent=r.productName+' 제작 성공! 서버에 생산 기록을 저장합니다.';spark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);
+ try{const {data,error}=await db.rpc('record_production_click');if(error)throw error;production=data.session_quantity;sales=data.session_gross;level=data.player_level;factoryLevel=data.factory_level;xp=data.factory_xp;const fx=document.createElement('div');fx.className='money-fx';fx.textContent='+'+fmt(data.gross_added)+' C';$('fx').appendChild(fx);setTimeout(()=>fx.remove(),1000);await loadAll();say(r.productName+' 제작 완료 · 생산 '+data.quantity_added+'개 · 매출 '+fmt(data.gross_added)+' C');setTimeout(()=>resetParts(),1100)}
  catch(e){partBusy=false;say('생산 저장 실패: '+e.message)}
 }
 async function combineMaterials(src,tgt){
- const ids=[src.dataset.material,tgt.dataset.material].sort(),r=recipes[currentRecipe],expected=r.materials.map(m=>m.id).sort();
- if(ids[0]!==expected[0]||ids[1]!==expected[1]){
-  partBusy=true;src.classList.add('wrong');tgt.classList.add('wrong');$('deskHint').textContent='잘못된 조합법입니다.';say('잘못된 조합법입니다. 레시피를 다시 확인하세요.');setTimeout(()=>resetParts(false),850);return;
+ const r=activeRecipe();if(!r||partBusy)return;
+ if(r.materials.length===2){
+  const ids=[src.dataset.material,tgt.dataset.material].sort(),expected=r.materials.map(m=>m.id).sort();
+  if(ids[0]!==expected[0]||ids[1]!==expected[1]){partBusy=true;src.classList.add('wrong');tgt.classList.add('wrong');$('deskHint').textContent='잘못된 조합법입니다.';say('잘못된 조합법입니다. 등록된 레시피를 확인하세요.');setTimeout(()=>resetParts(),850);return;}
+  partBusy=true;const a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect();spark((a.left+a.width/2+b.left+b.width/2)/2,(a.top+a.height/2+b.top+b.height/2)/2);src.style.display='none';tgt.style.display='none';await completeProduct();return;
  }
- partBusy=true;const d=$('desk').getBoundingClientRect(),a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect(),x=(a.left+a.width/2+b.left+b.width/2)/2-d.left,y=(a.top+a.height/2+b.top+b.height/2)/2-d.top;
- src.style.display='none';tgt.style.display='none';partsDone=2;$('deskProgress').textContent='조립 진행: 2 / 2';spark(x+d.left,y+d.top);await completeProduct();
+ if(partsDone===0){
+  const first=r.materials.slice(0,2).map(m=>m.id).sort(),pair=[src.dataset.material,tgt.dataset.material].sort();
+  if(pair[0]!==first[0]||pair[1]!==first[1]){say('먼저 레시피에 표시된 앞의 두 재료를 결합하세요.');return;}
+  partBusy=true;const desk=$('desk'),remaining=partEls.find(el=>el!==src&&el!==tgt);src.style.display='none';tgt.style.display='none';
+  const merged=document.createElement('div');merged.className='part merged assembled';merged.dataset.material='assembled';merged.style.left='calc(50% - 44px)';merged.style.top='112px';merged.innerHTML='<span>🧩</span><small>중간 조립품</small>';desk.querySelector('#parts').appendChild(merged);
+  partEls=[merged,remaining];bindPartEvents(merged);partsDone=1;partBusy=false;$('deskProgress').textContent='조립 진행: 1 / 2';$('deskHint').textContent='첫 결합 완료! 중간 조립품을 남은 재료와 결합하세요.';spark(desk.getBoundingClientRect().left+desk.clientWidth/2,desk.getBoundingClientRect().top+145);return;
+ }
+ partBusy=true;const a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect();spark((a.left+a.width/2+b.left+b.width/2)/2,(a.top+a.height/2+b.top+b.height/2)/2);src.style.display='none';tgt.style.display='none';await completeProduct();
 }
-resetParts(false);
+
 document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user)await presence(false);const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
 document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hidden){if(active)leaveShift(true);presence(false)}else{presence(true);loadAll().catch(e=>say(e.message))}});
 window.addEventListener('pagehide',()=>{if(user){try{fetch(SUPABASE_URL+'/rest/v1/rpc/set_factory_presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_online:false})})}catch(e){}if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
