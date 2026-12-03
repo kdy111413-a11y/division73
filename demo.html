@@ -395,8 +395,8 @@ function spawnCraftMaterials(key){
  const materials=[iron];
  if(toolKey){
   const info=toolKey==='gear_mold'?{icon:'⚙️',label:'톱니 틀'}:{icon:'🔩',label:'나사 틀'};
-  let tool=toolEls.find(x=>x.dataset.material===toolKey&&x.style.display!=='none');
-  if(!tool){tool=addPart(toolKey,info.icon,info.label,112,76,'');toolEls.push(tool)}
+  const tool=addPart(toolKey,info.icon,info.label,112,76,'');
+  toolEls.push(tool);
   materials.push(tool);
  }else materials.push(addPart('iron','🧱','철',112,76,'rolling'));
  partEls=[...new Set([...componentEls,...toolEls.filter(x=>x.style.display!=='none'),...materials])];
@@ -429,8 +429,8 @@ async function combineMaterials(src,tgt){
   const valid=requiredTool?((src.dataset.material==='iron'&&tgt.dataset.material===requiredTool)||(tgt.dataset.material==='iron'&&src.dataset.material===requiredTool)):(src.dataset.material==='iron'&&tgt.dataset.material==='iron');
   if(!valid){say(requiredTool?(key==='gear_basic'?'철과 톱니 틀을 결합해야 합니다.':'철과 나사 틀을 결합해야 합니다.'):'금속판은 철 2개를 결합해야 합니다.');return;}
   partBusy=true;
-  if(requiredTool)(src.dataset.material==='iron'?src:tgt).style.display='none';
-  else{src.style.display='none';tgt.style.display='none';}
+  // Both inputs are consumed. Molds are single-use, just like the iron input.
+  src.style.display='none';tgt.style.display='none';
   if(r.stage===1){await completeProduct();return;}
   const part=componentCatalog[key];
   const made=addPart(key,part.icon,part.label,18+craftIndex*76,170,'merged assembled');
