@@ -24,7 +24,7 @@ main{max-width:520px;padding:8px 12px 24px}
 .part{width:48px;height:48px}
 .part.merged{width:80px;height:58px}.part.finished{width:108px;height:66px}
 .tabs{display:none}
-.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#111d26f2;border-top:1px solid #344754;backdrop-filter:blur(14px)}
+.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#111d26f2;border-top:1px solid #344754;backdrop-filter:blur(14px)}
 .bottom-nav button{background:transparent;color:#a9bac3;border:1px solid transparent;padding:9px 5px;font-size:12px}
 .bottom-nav button.active{background:#2b3d49;color:#ffe0a0;border-color:#526571}
 .screen-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -35,6 +35,9 @@ main{max-width:520px;padding:8px 12px 24px}
 .upgrade p{min-height:36px}
 #msg{font-size:12px;padding:3px 4px}
 .hidden{display:none!important}
+.bottom-nav button{font-size:11px;padding:8px 2px;min-width:0}
+.rank-list{display:grid;gap:8px;margin-top:12px}.rank-row{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:11px;background:#17252d;border:1px solid #3b4b54;border-radius:9px}.rank-no{font-weight:900;color:#d2b17b;text-align:center}.rank-name{font-weight:800;font-size:13px}.rank-parts{font-size:12px;color:#c9d5d8;font-variant-numeric:tabular-nums}.rank-row.me{border-color:#c9a46a;background:#2a2a23}
+.capacity-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:22px;background:#080e13f5;text-align:center}.capacity-overlay.show{display:flex}.capacity-card{width:min(100%,390px);padding:26px 20px;border:1px solid #8b754f;border-radius:14px;background:linear-gradient(145deg,#1d2a31,#101820);box-shadow:0 20px 60px #000a}.capacity-card h2{color:#e1c28c}.capacity-card p{line-height:1.6;color:#bdcbd0}.capacity-card button{width:100%;margin-top:12px}
 @media(min-width:600px){main,.hud,header{max-width:620px}.desk{height:280px}}
 
 /* Factory activity panel */
@@ -181,9 +184,11 @@ button:active{transform:translateY(2px);box-shadow:inset 0 1px #fff3,0 1px 0 #71
 <div class="row"><b>연구소</b><span class="small muted">1차 70% · 2차 30%</span></div><button id="drawRecipe" style="width:100%;margin-top:9px">레시피 연구하기 · 100 C</button><div id="recipeDrawResult" class="hidden"></div>
 <div class="section-head"><h3>내 레시피 보관함</h3><span id="recipeOwnedCount" class="small muted">불러오는 중...</span></div><div id="recipeCollection" class="recipe-collection"><div class="notice">레시피를 불러오는 중...</div></div>
 <div class="recipe-actions"><button id="saveFactoryRecipes">공장에 등록하기</button></div><div id="recipeManageMsg" class="notice">선택한 레시피는 내 공장에 등록됩니다.</div></section>
+<section id="rank" class="panel hidden"><div class="tag">COMPONENT PRODUCTION RANK</div><h2>부품 생산 랭크</h2><div class="notice">완성한 제품의 누적 생산량 순위입니다. 1차 부품과 2차 제품 생산이 모두 반영됩니다.</div><div class="stat" style="margin-top:10px"><span class="small muted">내 현재 순위</span><b id="myRank">집계 중...</b></div><div id="rankList" class="rank-list"><div class="notice">랭킹을 불러오는 중...</div></div><button id="refreshRank" class="secondary" style="width:100%;margin-top:12px">랭킹 새로고침</button></section>
 <div id="msg"></div><div class="small muted" style="text-align:center;padding:10px">Division 73 · Online Multiplayer · 서버 저장</div>
 </main>
 
+<div id="capacityOverlay" class="capacity-overlay" role="dialog" aria-modal="true"><div class="capacity-card"><div class="tag">DIVISION 73 · ACCESS CONTROL</div><h2>접속 인원이 가득 찼습니다</h2><p id="capacityMessage">현재 최대 동시 접속 인원 15명입니다.<br>자리가 생기면 다시 입장할 수 있습니다.</p><button id="capacityRetry">다시 확인하기</button></div></div>
 <div id="tutorialOverlay" class="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
  <div class="tutorial-card">
   <div class="tutorial-top"><span>DIVISION 73 · BEGINNER GUIDE</span><span id="tutorialStepCount">1 / 5</span></div>
@@ -200,7 +205,7 @@ button:active{transform:translateY(2px);box-shadow:inset 0 1px #fff3,0 1px 0 #71
  </div>
 </div>
 
-<nav class="bottom-nav"><button id="navHome" class="active">🏭 내 공장</button><button id="navWork">🛠️ 작업대</button><button id="navUpgrade">⚙️ 업그레이드</button></nav>
+<nav class="bottom-nav"><button id="navHome" class="active">🏭 공장</button><button id="navWork">🛠️ 작업대</button><button id="navUpgrade">⚙️ 연구소</button><button id="navRank">🏆 랭킹</button></nav>
 <script>
 const SUPABASE_URL='https://hhppngwmtipncgubmyid.supabase.co';
 const SUPABASE_KEY='sb_publishable_sJpqWkQNLLdu8heawBk9vQ_jZOXWRz1';
@@ -213,8 +218,9 @@ function showLoading(title,sub='잠시만 기다려 주세요.'){ $('loadingTitl
 function hideLoading(){ $('loadingOverlay').classList.remove('show'); }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function duration(t){let n=Math.max(0,Math.floor((Date.now()-new Date(t).getTime())/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function showPage(p){['mine','work','upgrade'].forEach(x=>$(x).classList.toggle('hidden',x!==p));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade']].forEach(([b,x])=>$(b).classList.toggle('active',x===p))}
-$('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('work');$('navUpgrade').onclick=()=>showPage('upgrade');
+function showPage(p){['mine','work','upgrade','rank'].forEach(x=>$(x).classList.toggle('hidden',x!==p));[['navHome','mine'],['navWork','work'],['navUpgrade','upgrade'],['navRank','rank']].forEach(([b,x])=>$(b).classList.toggle('active',x===p));if(p==='rank')loadLeaderboard()}
+$('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('work');$('navUpgrade').onclick=()=>showPage('upgrade');$('navRank').onclick=()=>showPage('rank');$('refreshRank').onclick=()=>loadLeaderboard();
+async function loadLeaderboard(){try{const {data,error}=await db.rpc('get_component_leaderboard');if(error)throw error;const rows=data||[];const mine=rows.find(x=>x.is_me);$('myRank').textContent=mine?mine.rank+'위 · '+fmt(mine.total_parts)+'개':'아직 생산 기록이 없습니다.';$('rankList').innerHTML=rows.length?rows.map(x=>'<div class="rank-row '+(x.is_me?'me':'')+'"><div class="rank-no">'+x.rank+'</div><div class="rank-name">'+esc(x.username)+(x.is_me?' · 나':'')+'</div><div class="rank-parts">'+fmt(x.total_parts)+'개</div></div>').join(''):'<div class="notice">아직 생산 기록이 없습니다. 첫 부품을 만들어 랭킹에 이름을 올려보세요.</div>'}catch(e){$('rankList').innerHTML='<div class="notice">랭킹을 불러오지 못했습니다: '+esc(e.message)+'</div>'}}
 
 const tutorialSteps=[
  {page:'mine',emoji:'🏭',title:'1. 내 공장부터 확인하세요',body:'여기는 내 공장입니다.\n플레이어 이름을 정하면 공장 이름에도 반영됩니다.\n다른 플레이어가 내 공장에 들어와 작업하면 작업 현황과 입장 기록에 표시됩니다.',tip:'내 공장은 사장 역할을 하는 공간입니다. 다른 공장에 출근하면 직원 역할로 일하게 됩니다.'},
@@ -310,13 +316,15 @@ async function loadAll(){
  draw();
 }
 function presence(on){presenceQueue=presenceQueue.then(async()=>{const {error}=await db.rpc('set_factory_presence',{p_online:on});if(error)console.warn(error)}).catch(e=>console.warn(e));return presenceQueue}
-async function refreshOnlineCount(){try{const cutoff=new Date(Date.now()-60000).toISOString();const {count,error}=await db.from('factories').select('id',{count:'exact',head:true}).eq('is_online',true).gte('last_seen_at',cutoff);if(error)throw error;$('onlineCount').textContent='온라인 '+(count??0)+'명'}catch(e){console.warn('online count:',e);$('onlineCount').textContent='온라인 --명'}}
+async function refreshOnlineCount(){try{const {data,error}=await db.rpc('heartbeat_game_slot');if(error)throw error;$('onlineCount').textContent='접속 '+data.active_count+'/'+data.max_players+'명';if(!data.admitted){$('capacityMessage').textContent='현재 최대 동시 접속 인원 '+data.max_players+'명이 모두 접속 중입니다. 자리가 생기면 다시 입장할 수 있습니다.';$('capacityOverlay').classList.add('show');if(active)await leaveShift(true);return false}return true}catch(e){console.warn('game slot heartbeat:',e);$('onlineCount').textContent='접속 확인 중';return true}}
+$('capacityRetry').onclick=()=>location.reload();
 async function init(){
  const {data:{session:s}}=await db.auth.getSession();
  if(!s){$('connectionNotice').innerHTML='로그인이 필요합니다. <a href="/">로그인 화면으로 이동</a>';return}
  user=s.user;authToken=s.access_token;$('connectionNotice').textContent='● 서버 연결 중 · '+(user.email||'로그인 계정');
  try{
-  await loadAll();await presence(true);await refreshOnlineCount();
+  const {data:slot,error:slotError}=await db.rpc('claim_game_slot');if(slotError)throw slotError;$('onlineCount').textContent='접속 '+slot.active_count+'/'+slot.max_players+'명';if(!slot.admitted){$('capacityMessage').textContent='현재 최대 동시 접속 인원 '+slot.max_players+'명이 모두 접속 중입니다. 자리가 생기면 다시 입장할 수 있습니다.';$('capacityOverlay').classList.add('show');$('connectionNotice').textContent='접속 대기 중 · 빈자리가 생기면 다시 확인하세요.';return}
+  await loadAll();await presence(true);
   try{if(localStorage.getItem('division73_tutorial_done_'+user.id)!=='1')openTutorial()}catch(e){openTutorial()}
   channel=db.channel('division73-'+factory.id)
    .on('postgres_changes',{event:'*',schema:'public',table:'worker_sessions',filter:'factory_id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
@@ -509,9 +517,9 @@ async function combineMaterials(src,tgt){
  }
 }
 resetParts();
-document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user)await presence(false);const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
-document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hidden){if(active)leaveShift(true);presence(false)}else{presence(true);loadAll().catch(e=>say(e.message))}});
-window.addEventListener('pagehide',()=>{if(user){try{fetch(SUPABASE_URL+'/rest/v1/rpc/set_factory_presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_online:false})})}catch(e){}if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
+document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user){await presence(false);await db.rpc('release_game_slot')}const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
+document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hidden){if(active)leaveShift(true);presence(false)}else{refreshOnlineCount().then(ok=>{if(ok){presence(true);loadAll().catch(e=>say(e.message))}})}});
+window.addEventListener('pagehide',()=>{if(user){try{fetch(SUPABASE_URL+'/rest/v1/rpc/release_game_slot',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')}})}catch(e){}try{fetch(SUPABASE_URL+'/rest/v1/rpc/set_factory_presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_online:false})})}catch(e){}if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
 db.auth.onAuthStateChange((e,s)=>{if(s?.access_token)authToken=s.access_token;if(e==='SIGNED_OUT')location.href='/'});
 init();
 </script><div id="recipeDrawOverlay" class="recipe-draw-overlay" role="dialog" aria-modal="true" aria-labelledby="drawRevealName">
