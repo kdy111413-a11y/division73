@@ -360,19 +360,24 @@ $('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('ext
 $('workerList').addEventListener('click',async e=>{const b=e.target.closest('[data-kick]');if(!b)return;const id=b.dataset.kick;if(!confirm('이 작업자를 추방할까요? 지금까지의 급여는 정산됩니다.'))return;b.disabled=true;b.textContent='처리중...';try{const {data,error}=await db.rpc('kick_worker',{p_session_id:id});if(error)throw error;await loadAll();say('작업자를 추방하고 급여 '+fmt(data.worker_payout)+' C를 정산했습니다.')}catch(err){say('추방 실패: '+err.message);b.disabled=false;b.textContent='추방'}});
 
 const workerRecipeDefs={
- gear_basic:{name:'톱니 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'iron',icon:'🧱',label:'철'}],product:'⚙️',productName:'톱니'},
- screw_basic:{name:'나사 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'iron',icon:'🧱',label:'철'}],product:'🔩',productName:'나사'},
- plate_basic:{name:'금속판 제작',materials:[{id:'iron',icon:'🧱',label:'철'},{id:'iron',icon:'🧱',label:'철'}],product:'▰',productName:'금속판'},
- bearing_assembly:{name:'베어링 제작',materials:[{id:'plate_basic',icon:'▰',label:'금속판'},{id:'gear_basic',icon:'⚙️',label:'톱니'},{id:'screw_basic',icon:'🔩',label:'나사'}],product:'🔘',productName:'베어링'},
- pulley_assembly:{name:'도르래 제작',materials:[{id:'gear_basic',icon:'⚙️',label:'톱니'},{id:'screw_basic',icon:'🔩',label:'나사'},{id:'gear_basic',icon:'⚙️',label:'톱니'}],product:'🛞',productName:'도르래'},
- hinge_assembly:{name:'경첩 제작',materials:[{id:'plate_basic',icon:'▰',label:'금속판'},{id:'screw_basic',icon:'🔩',label:'나사'},{id:'screw_basic',icon:'🔩',label:'나사'}],product:'🦾',productName:'경첩'}
+ gear_basic:{name:'톱니 제작',stage:1,components:[],product:'⚙️',productName:'톱니'},
+ screw_basic:{name:'나사 제작',stage:1,components:[],product:'🔩',productName:'나사'},
+ plate_basic:{name:'금속판 제작',stage:1,components:[],product:'▰',productName:'금속판'},
+ bearing_assembly:{name:'베어링 제작',stage:2,components:['plate_basic','gear_basic','screw_basic'],product:'🔘',productName:'베어링'},
+ pulley_assembly:{name:'도르래 제작',stage:2,components:['gear_basic','screw_basic'],product:'🛞',productName:'도르래'},
+ hinge_assembly:{name:'경첩 제작',stage:2,components:['plate_basic','screw_basic'],product:'🦾',productName:'경첩'}
 };
-let partsDone=0,partBusy=false,drag=null,partEls=[];
+const componentCatalog={
+ plate_basic:{icon:'▰',label:'금속판'},
+ gear_basic:{icon:'⚙️',label:'톱니'},
+ screw_basic:{icon:'🔩',label:'나사'}
+};
+let partsDone=0,partBusy=false,drag=null,partEls=[],componentEls=[],craftIndex=0,workPhase='craft';
 function activeRecipe(){return session?.assigned_recipe_key?workerRecipeDefs[session.assigned_recipe_key]||null:null}
 function setRecipe(){
  const r=activeRecipe();
  if(!r){$('recipeName').textContent='출근 후 레시피 배정';$('recipeFlow').textContent='공장 주인이 등록한 레시피가 여기에 표시됩니다.';}
- else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=r.materials.map(m=>'<span>'+m.icon+' '+m.label+'</span>').join('<b>+</b>')+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';}
+ else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?'<span>🧱 철</span><b>+</b><span>🧱 철</span>':r.components.map(k=>'<span>'+(componentCatalog[k]?.icon||'□')+' '+(componentCatalog[k]?.label||k)+'</span>').join('<b>+</b>'))+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';}
  $('recipeCard').classList.remove('recipe-enter');void $('recipeCard').offsetWidth;$('recipeCard').classList.add('recipe-enter');
 }
 function bindPartEvents(el){
@@ -381,15 +386,24 @@ function bindPartEvents(el){
  el.addEventListener('pointerup',()=>{if(!drag||drag.el!==el)return;drag=null;el.classList.remove('dragging');let r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t=partEls.find(o=>o!==el&&o.style.display!=='none'&&(()=>{let q=o.getBoundingClientRect();return cx>=q.left-24&&cx<=q.right+24&&cy>=q.top-24&&cy<=q.bottom+24})());if(t)combineMaterials(el,t);else say('다른 재료 위에 겹치도록 놓으세요.')});
  el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
 }
+function addPart(material,icon,label,left,top,extraClass=''){
+ const el=document.createElement('div');el.className='part '+extraClass;el.dataset.material=material;el.style.left=left+'px';el.style.top=top+'px';el.innerHTML='<span>'+icon+'</span><small>'+label+'</small>';$('parts').appendChild(el);bindPartEvents(el);return el;
+}
+function spawnIronPair(){
+ const a=addPart('iron','🧱','철',18,76,'rolling'),b=addPart('iron','🧱','철',112,76,'rolling');
+ partEls=[...componentEls,a,b];
+}
 function placeParts(){
- const r=activeRecipe(),desk=$('desk');if(!r){$('parts').innerHTML='';partEls=[];return;}
- const w=desk.clientWidth,h=desk.clientHeight,positions=[];
- r.materials.forEach(()=>{let pos,tries=0;do{pos={x:Math.round(12+Math.random()*Math.max(1,w-82)),y:Math.round(72+Math.random()*Math.max(1,h-145))};tries++;}while(positions.some(q=>Math.hypot(q.x-pos.x,q.y-pos.y)<85)&&tries<50);positions.push(pos)});
- $('parts').innerHTML=r.materials.map((p,i)=>'<div class="part rolling" data-material="'+p.id+'" aria-label="'+p.label+'" style="left:'+positions[i].x+'px;top:'+positions[i].y+'px;animation-delay:'+(i*.16)+'s"><span>'+p.icon+'</span><small>'+p.label+'</small></div>').join('');
- partEls=[...$('parts').querySelectorAll('.part')];partEls.forEach(bindPartEvents);
+ $('parts').innerHTML='';partEls=[];componentEls=[];
+ const r=activeRecipe();if(!r)return;
+ spawnIronPair();
 }
 function resetParts(){
- partsDone=0;partBusy=false;setRecipe();const r=activeRecipe();$('deskProgress').textContent=r?'조립 진행: 0 / '+(r.materials.length===3?'2':'1'):'레시피 배정 대기';$('deskHint').textContent=r?(r.materials.length===3?'표시된 세 재료 중 앞의 두 재료를 먼저 결합하고, 남은 재료와 다시 결합하세요.':'표시된 철 2개를 끌어다 합치세요.'):'다른 공장에 출근하면 등록된 레시피가 배정됩니다.';placeParts();
+ partsDone=0;partBusy=false;craftIndex=0;workPhase='craft';componentEls=[];
+ setRecipe();const r=activeRecipe();
+ $('deskProgress').textContent=r?(r.stage===1?'제작 진행: 0 / 1':'하위 부품 제작: 0 / '+r.components.length):'레시피 배정 대기';
+ $('deskHint').textContent=r?(r.stage===1?'철 2개를 끌어다 합쳐 '+r.productName+'을 제작하세요.':'철 2개씩 결합해 필요한 하위 부품을 순서대로 제작하세요. 부품을 모두 만들면 직접 최종 조립합니다.'):'다른 공장에 출근하면 등록된 레시피가 배정됩니다.';
+ placeParts();
 }
 function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createElement('i');s.className='spark';s.style.left=x-d.left+'px';s.style.top=y-d.top+'px';s.style.right='auto';$('fx').appendChild(s);setTimeout(()=>s.remove(),600)}
 async function completeProduct(){
