@@ -151,11 +151,27 @@ bearing_assembly:{name:'베어링',stage:2,materials:['금속판','톱니','나�
 pulley_assembly:{name:'도르래',stage:2,materials:['톱니','나사','톱니'],desc:'톱니 → 나사 → 톱니 순서로 조립.'},
 hinge_assembly:{name:'경첩',stage:2,materials:['금속판','나사','나사'],desc:'금속판 → 나사 → 나사 순서로 조립.'}
 };
+const recipePrerequisites={
+ bearing_assembly:['plate_basic','gear_basic','screw_basic'],
+ pulley_assembly:['gear_basic','screw_basic'],
+ hinge_assembly:['plate_basic','screw_basic']
+};
 function renderRecipeManager(){
  const box=$('recipeCollection');if(!box)return;
  $('recipeOwnedCount').textContent=ownedRecipes.length+'개 보유 · '+factoryRecipes.length+'/1개 등록';
- box.innerHTML=ownedRecipes.map(key=>{const r=recipeCatalog[key];if(!r)return '';return '<label class="recipe-owned"><span><b>'+(r.stage===1?'1차':'2차')+' · '+r.name+'</b><small>'+r.desc+'<br>순서: '+r.materials.join(' → ')+'</small></span><input type="checkbox" data-recipe-select="'+key+'" '+(factoryRecipes.includes(key)?'checked':'')+'></label>'}).join('');
- box.querySelectorAll('[data-recipe-select]').forEach(el=>el.addEventListener('change',()=>{const selected=[...box.querySelectorAll('[data-recipe-select]:checked')].map(x=>x.dataset.recipeSelect);if(selected.length>1){el.checked=false;$('recipeManageMsg').textContent='공장에는 레시피를 1개만 등록할 수 있습니다.';return}$('recipeManageMsg').textContent='선택 중: '+selected.length+' / 1개'}));
+ box.innerHTML=ownedRecipes.map(key=>{
+  const r=recipeCatalog[key];if(!r)return '';
+  const required=recipePrerequisites[key]||[];
+  const missing=required.filter(x=>!ownedRecipes.includes(x));
+  const locked=missing.length>0;
+  const missingNames=missing.map(x=>recipeCatalog[x]?.name||x).join(', ');
+  return '<label class="recipe-owned" style="'+(locked?'opacity:.55':'')+'"><span><b>'+(r.stage===1?'1차':'2차')+' · '+r.name+(locked?' 🔒':'')+'</b><small>'+r.desc+'<br>순서: '+r.materials.join(' → ')+(locked?'<br><span style="color:#efb18b">필요한 1차 레시피: '+missingNames+'</span>':'')+'</small></span><input type="checkbox" data-recipe-select="'+key+'" '+(factoryRecipes.includes(key)?'checked':'')+(locked?' disabled':'')+'></label>';
+ }).join('');
+ box.querySelectorAll('[data-recipe-select]').forEach(el=>el.addEventListener('change',()=>{
+  const selected=[...box.querySelectorAll('[data-recipe-select]:checked')].map(x=>x.dataset.recipeSelect);
+  if(selected.length>1){el.checked=false;$('recipeManageMsg').textContent='공장에는 레시피를 1개만 등록할 수 있습니다.';return}
+  $('recipeManageMsg').textContent='선택 중: '+selected.length+' / 1개';
+ }));
 }
 async function loadRecipeData(){
  const {error:ee}=await db.rpc('ensure_recipe_collection');if(ee)throw ee;
