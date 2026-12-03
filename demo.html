@@ -435,7 +435,7 @@ function activeRecipe(){return session?.assigned_recipe_key?workerRecipeDefs[ses
 function setRecipe(){
  const r=activeRecipe();
  if(!r){$('recipeName').textContent='출근 후 레시피 배정';$('recipeFlow').textContent='공장 주인이 등록한 레시피가 여기에 표시됩니다.';}
- else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?(session.assigned_recipe_key==='gear_basic'?'<span>🧱 철</span><b>+</b><span>⚙️ 톱니 틀</span>':session.assigned_recipe_key==='screw_basic'?'<span>🧱 철</span><b>+</b><span>🔩 나사 틀</span>':'<span>🧱 철</span><b>+</b><span>🧱 철</span>'):r.components.map(k=>recipeIcon(k,componentCatalog[k]?.label||k)).join('<b>+</b>'))+'<b>→</b>'+recipeIcon(r.productKey,r.productName);}
+ else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?(session.assigned_recipe_key==='gear_basic'?recipeIcon('iron','철')+'<b>+</b>'+recipeIcon('gear_mold','톱니 틀'):session.assigned_recipe_key==='screw_basic'?recipeIcon('iron','철')+'<b>+</b>'+recipeIcon('screw_mold','나사 틀'):recipeIcon('iron','철')+'<b>+</b>'+recipeIcon('iron','철')):r.components.map(k=>recipeIcon(k,componentCatalog[k]?.label||k)).join('<b>+</b>'))+'<b>→</b>'+recipeIcon(r.productKey,r.productName);}
  $('recipeCard').classList.remove('recipe-enter');void $('recipeCard').offsetWidth;$('recipeCard').classList.add('recipe-enter');
 }
 function bindPartEvents(el){
