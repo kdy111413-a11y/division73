@@ -15,7 +15,7 @@ main{max-width:520px;padding:8px 12px 24px}
 .hud-stat b{display:block;font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shift-card{max-width:496px;margin:8px auto 10px;padding:10px 14px;background:linear-gradient(135deg,#273b46,#172630);border:1px solid #526571;border-radius:15px;text-align:center}
 .shift-card .state{font-size:11px;color:#b8c8ce}
-.shift-card button{width:100%;margin-top:7px;font-size:17px;padding:13px;border-radius:12px}
+.shift-card .action-row{display:flex;align-items:center;gap:8px;margin-top:7px}.shift-card .action-row button{flex:1;width:auto;margin:0;font-size:17px;padding:13px;border-radius:12px}.online-count{flex:0 0 auto;padding:12px 11px;border:1px solid #69c49a66;border-radius:12px;background:#142a25;color:#8ee0b3;font-size:12px;font-weight:800;white-space:nowrap}
 .shift-card button.on{background:#d47a68;color:#fff}
 .panel{padding:13px;margin:9px 0;border-radius:15px}
 .panel h2{font-size:18px}
@@ -88,7 +88,7 @@ main{max-width:520px;padding:8px 12px 24px}
 <div class="hud-stat"><span>공장</span><b id="fl">Lv. 1</b></div>
 <div class="hud-stat"><span>누적 생산</span><b id="total">0</b></div>
 </div><div class="small muted" style="text-align:right;margin-top:5px">공장 경험치 <b id="xp">0 / 1,000</b></div></div>
-<div class="shift-card"><div class="state" id="shiftState">현재 미출근 상태입니다.</div><button id="centralAction">출근하기</button></div>
+<div class="shift-card"><div class="state" id="shiftState">현재 미출근 상태입니다.</div><div class="action-row"><button id="centralAction">출근하기</button><span class="online-count" id="onlineCount" aria-live="polite">온라인 확인 중...</span></div></div>
 <main>
 <div class="notice" id="connectionNotice">서버 연결 확인 중...</div>
 <section id="mine" class="panel">
@@ -190,12 +190,13 @@ async function loadAll(){
  draw();
 }
 function presence(on){presenceQueue=presenceQueue.then(async()=>{const {error}=await db.rpc('set_factory_presence',{p_online:on});if(error)console.warn(error)}).catch(e=>console.warn(e));return presenceQueue}
+async function refreshOnlineCount(){try{const cutoff=new Date(Date.now()-60000).toISOString();const {count,error}=await db.from('factories').select('id',{count:'exact',head:true}).eq('is_online',true).gte('last_seen_at',cutoff);if(error)throw error;$('onlineCount').textContent='온라인 '+(count??0)+'명'}catch(e){console.warn('online count:',e);$('onlineCount').textContent='온라인 --명'}}
 async function init(){
  const {data:{session:s}}=await db.auth.getSession();
  if(!s){$('connectionNotice').innerHTML='로그인이 필요합니다. <a href="/">로그인 화면으로 이동</a>';return}
  user=s.user;authToken=s.access_token;$('connectionNotice').textContent='● 서버 연결 중 · '+(user.email||'로그인 계정');
  try{
-  await loadAll();await presence(true);
+  await loadAll();await presence(true);await refreshOnlineCount();
   channel=db.channel('division73-'+factory.id)
    .on('postgres_changes',{event:'*',schema:'public',table:'worker_sessions',filter:'factory_id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
    .on('postgres_changes',{event:'*',schema:'public',table:'factories',filter:'id=eq.'+factory.id},()=>loadAll().catch(e=>say(e.message)))
@@ -203,6 +204,7 @@ async function init(){
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'worker_sessions',filter:'worker_id=eq.'+user.id},payload=>{if(payload.new?.status==='kicked'){showLoading('공장 이용이 종료되었습니다.','공장 주인이 작업자를 추방했습니다. 정산은 완료됐습니다.');setTimeout(hideLoading,1800);say('공장 주인에 의해 퇴근 처리됐습니다.');}else if(payload.new?.status==='disconnected'){showLoading('자동 퇴근 처리','연결이 오래 끊겨 근무가 종료됐습니다.');setTimeout(hideLoading,1800);}loadAll().catch(e=>say(e.message))})
    .subscribe();
   setInterval(()=>{if(!document.hidden)presence(true)},25000);
+  setInterval(()=>{if(!document.hidden)refreshOnlineCount()},15000);
   setInterval(()=>{document.querySelectorAll('.worker-time[data-start]').forEach(el=>{el.firstChild.textContent=duration(el.dataset.start)});shiftUI()},1000);
   setInterval(async()=>{if(!user||document.hidden||finalizing)return;finalizing=true;try{if(active)await db.rpc('touch_work_session');const {data,error}=await db.rpc('finalize_stale_work_sessions');if(!error&&Number(data?.finalized||0)>0){await loadAll();say('장시간 연결이 끊긴 작업자를 자동 퇴근 처리하고 정산했습니다.')}}finally{finalizing=false}},15000);
   await db.rpc('finalize_expired_work_session');await loadAll();
