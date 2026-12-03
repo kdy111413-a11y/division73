@@ -120,8 +120,8 @@ main{max-width:520px;padding:8px 12px 24px}
 </section>
 <section id="upgrade" class="panel hidden">
 <div class="tag">FACTORY DEVELOPMENT</div><h2>연구소 · 레시피 관리</h2>
-<div class="notice">연구소에서 레시피를 획득하고, 내 공장에서 사용할 레시피를 최대 3개 등록할 수 있습니다. 현재는 기존 1차 레시피와 2차 레시피를 준비하고 있습니다.</div>
-<div class="recipe-tools"><div class="recipe-tool"><h3>🔬 레시피 연구</h3><p>무작위 1차 또는 2차 레시피를 연구합니다.<br>1회 연구 비용: 100 C</p></div><div class="recipe-tool"><h3>🏭 공장 등록</h3><p>보유한 레시피 중 최대 3개를 선택해 공장에 등록합니다.</p></div></div>
+<div class="notice">연구소에서 레시피를 획득하고, 내 공장에서 사용할 레시피를 1개만 등록할 수 있습니다. 현재는 기존 1차 레시피와 2차 레시피를 준비하고 있습니다.</div>
+<div class="recipe-tools"><div class="recipe-tool"><h3>🔬 레시피 연구</h3><p>무작위 1차 또는 2차 레시피를 연구합니다.<br>1회 연구 비용: 100 C</p></div><div class="recipe-tool"><h3>🏭 공장 등록</h3><p>보유한 레시피 중 1개를 선택해 공장에 등록합니다.</p></div></div>
 <div class="row"><b>연구소</b><span class="small muted">1차 70% · 2차 30%</span></div><button id="drawRecipe" style="width:100%;margin-top:9px">레시피 연구하기 · 100 C</button><div id="recipeDrawResult" class="hidden"></div>
 <div class="section-head"><h3>내 레시피 보관함</h3><span id="recipeOwnedCount" class="small muted">불러오는 중...</span></div><div id="recipeCollection" class="recipe-collection"><div class="notice">레시피를 불러오는 중...</div></div>
 <div class="recipe-actions"><button id="saveFactoryRecipes">공장에 등록하기</button></div><div id="recipeManageMsg" class="notice">선택한 레시피는 내 공장에 등록됩니다.</div></section>
@@ -153,9 +153,9 @@ hinge_assembly:{name:'경첩',stage:2,materials:['금속판','나사','나사'],
 };
 function renderRecipeManager(){
  const box=$('recipeCollection');if(!box)return;
- $('recipeOwnedCount').textContent=ownedRecipes.length+'개 보유 · '+factoryRecipes.length+'/3개 등록';
+ $('recipeOwnedCount').textContent=ownedRecipes.length+'개 보유 · '+factoryRecipes.length+'/1개 등록';
  box.innerHTML=ownedRecipes.map(key=>{const r=recipeCatalog[key];if(!r)return '';return '<label class="recipe-owned"><span><b>'+(r.stage===1?'1차':'2차')+' · '+r.name+'</b><small>'+r.desc+'<br>순서: '+r.materials.join(' → ')+'</small></span><input type="checkbox" data-recipe-select="'+key+'" '+(factoryRecipes.includes(key)?'checked':'')+'></label>'}).join('');
- box.querySelectorAll('[data-recipe-select]').forEach(el=>el.addEventListener('change',()=>{const selected=[...box.querySelectorAll('[data-recipe-select]:checked')].map(x=>x.dataset.recipeSelect);if(selected.length>3){el.checked=false;$('recipeManageMsg').textContent='공장에는 최대 3개까지만 등록할 수 있습니다.';return}$('recipeManageMsg').textContent='선택 중: '+selected.length+' / 3개'}));
+ box.querySelectorAll('[data-recipe-select]').forEach(el=>el.addEventListener('change',()=>{const selected=[...box.querySelectorAll('[data-recipe-select]:checked')].map(x=>x.dataset.recipeSelect);if(selected.length>1){el.checked=false;$('recipeManageMsg').textContent='공장에는 레시피를 1개만 등록할 수 있습니다.';return}$('recipeManageMsg').textContent='선택 중: '+selected.length+' / 1개'}));
 }
 async function loadRecipeData(){
  const {error:ee}=await db.rpc('ensure_recipe_collection');if(ee)throw ee;
@@ -269,7 +269,7 @@ $('drawRecipe').onclick=async()=>{
 };
 $('saveFactoryRecipes').onclick=async()=>{
  const b=$('saveFactoryRecipes'),selected=[...$('recipeCollection').querySelectorAll('[data-recipe-select]:checked')].map(x=>x.dataset.recipeSelect);
- if(selected.length>3){$('recipeManageMsg').textContent='최대 3개까지만 선택할 수 있습니다.';return}
+ if(selected.length>1){$('recipeManageMsg').textContent='레시피는 1개만 등록할 수 있습니다.';return}
  b.disabled=true;b.textContent='저장 중...';
  try{const {error}=await db.rpc('set_factory_recipe_slots',{p_recipe_keys:selected});if(error)throw error;factoryRecipes=selected;renderRecipeManager();$('recipeManageMsg').textContent='공장 레시피 '+selected.length+'개를 저장했습니다.'}
  catch(e){$('recipeManageMsg').textContent='저장 실패: '+e.message}
