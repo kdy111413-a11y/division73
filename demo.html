@@ -178,7 +178,7 @@ $('navHome').onclick=()=>showPage('mine');$('navWork').onclick=()=>showPage('wor
 const tutorialSteps=[
  {page:'mine',emoji:'🏭',title:'1. 내 공장부터 확인하세요',body:'여기는 내 공장입니다.\n플레이어 이름을 정하면 공장 이름에도 반영됩니다.\n다른 플레이어가 내 공장에 들어와 작업하면 작업 현황과 입장 기록에 표시됩니다.',tip:'내 공장은 사장 역할을 하는 공간입니다. 다른 공장에 출근하면 직원 역할로 일하게 됩니다.'},
  {page:'mine',emoji:'🚪',title:'2. 출근해서 다른 공장으로!',body:'화면 위쪽의 출근하기를 누르면 작업 가능한 다른 공장에 무작위로 배정됩니다.\n내 공장에서는 직원으로 일할 수 없으며, 다른 사람의 공장에서 작업하게 됩니다.',tip:'온라인 공장이 없거나 자리가 없으면 배정되지 않을 수 있습니다.'},
- {page:'work',emoji:'🧩',title:'3. 작업대에서 부품을 조립하세요',body:'작업대 화면에서 부품을 손가락으로 끌어 서로 겹치게 놓으세요.\n두 부품을 합친 뒤, 만들어진 부품을 마지막 재료와 합치면 완제품이 됩니다.\n화면의 진행 표시를 보며 순서대로 조립하세요.',tip:'작업 중 생산량과 매출은 작업대 위쪽에서 확인할 수 있습니다. 퇴근하기를 누르면 근무가 종료됩니다.'},
+ {page:'work',emoji:'🧩',title:'3. 공장에 등록된 레시피대로 제작하세요',body:'출근하면 공장 주인이 등록한 레시피가 작업대에 자동 배정됩니다.\n다른 레시피로 바꿀 수 없으며, 표시된 재료와 순서에 맞춰 직접 조립해야 합니다.\n2차 제품은 필요한 하위 부품을 먼저 결합한 뒤 마지막 재료를 결합하세요.',tip:'작업 중 생산량과 매출은 작업대 위쪽에서 확인할 수 있습니다. 퇴근하기를 누르면 근무가 종료됩니다.'},
  {page:'upgrade',emoji:'🔬',title:'4. 연구소에서 레시피를 모으세요',body:'레시피 연구는 1회 100 C입니다.\n1차 레시피 획득 확률은 70%, 2차는 30%입니다.\n보유 레시피 중 공장에 등록할 수 있는 것은 한 번에 1개입니다.',tip:'2차 레시피는 필요한 1차 하위 레시피를 먼저 보유해야 선택할 수 있습니다. 연구 전에 비용을 확인하세요.'},
  {page:'mine',emoji:'🤝',title:'5. 사장과 직원이 함께 성장합니다',body:'직원은 다른 공장에서 생산하고, 공장 주인은 자신의 공장을 운영합니다.\n세금 정산 후 수익은 직원 70%, 공장 주인 30%로 나뉩니다.\n내 공장에 직원이 들어오도록 온라인 상태를 유지해 보세요.',tip:'준비가 끝났습니다! 화면 위 도움말 버튼을 누르면 언제든 이 안내를 다시 볼 수 있습니다.'}
 ];
@@ -263,8 +263,8 @@ async function loadAll(){
  if(w.error)throw w.error;if(l.error)throw l.error;
  const ids=[...new Set([...w.data,...l.data].map(x=>x.worker_id))],names=await getProfileNames(ids);drawWorkers(w.data,names);drawLogs(l.data,names);
  const {data:mine,error}=await db.from('worker_sessions').select('*').eq('worker_id',user.id).eq('status','active').order('started_at',{ascending:false}).limit(1);if(error)throw error;
- session=mine?.[0]||null;active=!!session;
- if(session){const {data:assignedFactory}=await db.from('factories').select('name').eq('id',session.factory_id).maybeSingle();session.factory_name=assignedFactory?.name||'다른 공장';production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='근무 시간 제한 없음';$('workInfo').textContent='배정된 공장에서 부품을 조립하세요.'}
+ const previousSessionId=session?.id||null;session=mine?.[0]||null;active=!!session;if((session?.id||null)!==previousSessionId)resetParts();
+ if(session){const {data:assignedFactory}=await db.from('factories').select('name').eq('id',session.factory_id).maybeSingle();session.factory_name=assignedFactory?.name||'다른 공장';production=session.production_count;sales=session.gross_revenue;extensions=session.extensions_count;$('time').textContent='근무 시간 제한 없음';const assigned=workerRecipeDefs[session.assigned_recipe_key];$('workInfo').textContent=assigned?('공장 주인이 등록한 레시피: '+assigned.name+' · 이 레시피만 제작할 수 있습니다.'):'등록된 레시피 정보를 찾을 수 없습니다.';}
  else{production=0;sales=0;extensions=0;$('time').textContent='근무 시간 제한 없음';$('workInfo').textContent='출근하기를 누르면 운영 중인 다른 공장에 무작위 배정됩니다.'}
  draw();
 }
@@ -292,7 +292,7 @@ async function init(){
 }
 async function joinShift(){
  if(active)return;$('centralAction').disabled=true;showLoading('출근중...','작업할 공장을 찾고 있습니다.');
- try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session=data;active=true;production=0;sales=0;extensions=0;resetParts();$('workInfo').textContent=data.factory_name+'에 접속했습니다. 부품을 합쳐 완제품을 만드세요.';await loadAll();showPage('work');$('loadingTitle').textContent='공장 접속 완료';$('loadingSub').textContent=data.factory_name+'에 접속했습니다.';await new Promise(r=>setTimeout(r,900));hideLoading();say(data.factory_name+'에 접속했습니다.')}
+ try{const {data,error}=await db.rpc('join_random_factory');if(error)throw error;session={...data,id:data.session_id,assigned_recipe_key:data.recipe_key};active=true;production=0;sales=0;extensions=0;resetParts();const assigned=workerRecipeDefs[data.recipe_key];$('workInfo').textContent=data.factory_name+'에 접속했습니다. 등록된 레시피 '+(assigned?.name||'')+'만 제작할 수 있습니다.';await loadAll();showPage('work');$('loadingTitle').textContent='공장 접속 완료';$('loadingSub').textContent=data.factory_name+'에 접속했습니다.';await new Promise(r=>setTimeout(r,900));hideLoading();say(data.factory_name+'에 접속했습니다.')}
  catch(e){hideLoading();say(e.message==='no_available_factory'?'현재 출근 가능한 공장이 없습니다. 다른 플레이어가 공장을 운영 중일 때 다시 시도하세요.':'출근 실패: '+e.message);$('shiftState').textContent='현재 미출근 상태입니다.'}
  finally{$('centralAction').disabled=false;shiftUI()}
 }
