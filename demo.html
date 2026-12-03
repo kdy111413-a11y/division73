@@ -395,27 +395,35 @@ function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createEle
 async function completeProduct(){
  const r=activeRecipe();if(!r){partBusy=false;say('공장에서 등록한 레시피를 불러오지 못했습니다.');return;}
  partBusy=true;const el=document.createElement('div');el.className='part finished';el.innerHTML='<span>'+r.product+'</span><small>'+r.productName+'</small>';el.style.left='calc(50% - 59px)';el.style.top='112px';$('parts').appendChild(el);
- $('deskProgress').textContent='조립 완료 · '+r.productName;$('deskHint').textContent=r.productName+' 제작 성공! 서버에 생산 기록을 저장합니다.';spark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);
+ $('deskProgress').textContent='완제품 조립 완료 · '+r.productName;$('deskHint').textContent=r.productName+' 제작 성공! 서버에 최종 제품 생산을 기록합니다.';spark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);
  try{const {data,error}=await db.rpc('record_production_click');if(error)throw error;production=data.session_quantity;sales=data.session_gross;level=data.player_level;factoryLevel=data.factory_level;xp=data.factory_xp;const fx=document.createElement('div');fx.className='money-fx';fx.textContent='+'+fmt(data.gross_added)+' C';$('fx').appendChild(fx);setTimeout(()=>fx.remove(),1000);await loadAll();say(r.productName+' 제작 완료 · 생산 '+data.quantity_added+'개 · 매출 '+fmt(data.gross_added)+' C');setTimeout(()=>resetParts(),1100)}
  catch(e){partBusy=false;say('생산 저장 실패: '+e.message)}
 }
 async function combineMaterials(src,tgt){
  const r=activeRecipe();if(!r||partBusy)return;
- if(r.materials.length===2){
-  const ids=[src.dataset.material,tgt.dataset.material].sort(),expected=r.materials.map(m=>m.id).sort();
-  if(ids[0]!==expected[0]||ids[1]!==expected[1]){partBusy=true;src.classList.add('wrong');tgt.classList.add('wrong');$('deskHint').textContent='잘못된 조합법입니다.';say('잘못된 조합법입니다. 등록된 레시피를 확인하세요.');setTimeout(()=>resetParts(),850);return;}
-  partBusy=true;const a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect();spark((a.left+a.width/2+b.left+b.width/2)/2,(a.top+a.height/2+b.top+b.height/2)/2);src.style.display='none';tgt.style.display='none';await completeProduct();return;
+ if(workPhase==='craft'){
+  if(src.dataset.material!=='iron'||tgt.dataset.material!=='iron'){say('하위 부품은 철 2개를 결합해 제작합니다.');return;}
+  partBusy=true;src.style.display='none';tgt.style.display='none';
+  if(r.stage===1){await completeProduct();return;}
+  const key=r.components[craftIndex],part=componentCatalog[key];
+  const made=addPart(key,part.icon,part.label,18+craftIndex*76,170,'merged assembled');
+  componentEls.push(made);craftIndex++;partsDone=craftIndex;
+  if(craftIndex<r.components.length){
+   partBusy=false;spawnIronPair();$('deskProgress').textContent='하위 부품 제작: '+craftIndex+' / '+r.components.length;$('deskHint').textContent=part.label+' 제작 완료. 다음 하위 부품을 만들려면 철 2개를 결합하세요.';return;
+  }
+  workPhase='assembly';partEls=[...componentEls];partBusy=false;$('deskProgress').textContent='하위 부품 제작 완료: '+r.components.length+' / '+r.components.length;$('deskHint').textContent='모든 하위 부품을 만들었습니다. 앞의 두 부품을 직접 결합하고, 남은 부품과 다시 결합하세요.';return;
  }
- if(partsDone===0){
-  const first=r.materials.slice(0,2).map(m=>m.id).sort(),pair=[src.dataset.material,tgt.dataset.material].sort();
-  if(pair[0]!==first[0]||pair[1]!==first[1]){say('먼저 레시피에 표시된 앞의 두 재료를 결합하세요.');return;}
-  partBusy=true;const desk=$('desk'),remaining=partEls.find(el=>el!==src&&el!==tgt);src.style.display='none';tgt.style.display='none';
-  const merged=document.createElement('div');merged.className='part merged assembled';merged.dataset.material='assembled';merged.style.left='calc(50% - 44px)';merged.style.top='112px';merged.innerHTML='<span>🧩</span><small>중간 조립품</small>';desk.querySelector('#parts').appendChild(merged);
-  partEls=[merged,remaining];bindPartEvents(merged);partsDone=1;partBusy=false;$('deskProgress').textContent='조립 진행: 1 / 2';$('deskHint').textContent='첫 결합 완료! 중간 조립품을 남은 재료와 결합하세요.';spark(desk.getBoundingClientRect().left+desk.clientWidth/2,desk.getBoundingClientRect().top+145);return;
+ if(workPhase==='assembly'){
+  const expected=r.components.slice(0,2).sort(),pair=[src.dataset.material,tgt.dataset.material].sort();
+  if(pair[0]!==expected[0]||pair[1]!==expected[1]){say('레시피에 표시된 순서대로 앞의 두 하위 부품을 결합하세요.');return;}
+  if(r.components.length===2){partBusy=true;src.style.display='none';tgt.style.display='none';await completeProduct();return;}
+  partBusy=true;src.style.display='none';tgt.style.display='none';const merged=addPart('assembled','🧩','중간 조립품',18,112,'merged assembled');const remaining=componentEls[2];partEls=[merged,remaining];workPhase='final';partBusy=false;$('deskProgress').textContent='최종 조립: 1 / 2';$('deskHint').textContent='첫 조립 완료. 중간 조립품을 마지막 하위 부품과 결합하세요.';return;
  }
- partBusy=true;const a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect();spark((a.left+a.width/2+b.left+b.width/2)/2,(a.top+a.height/2+b.top+b.height/2)/2);src.style.display='none';tgt.style.display='none';await completeProduct();
+ if(workPhase==='final'){
+  partBusy=true;src.style.display='none';tgt.style.display='none';await completeProduct();
+ }
 }
-
+resetParts();
 document.getElementById('logout').onclick=async()=>{const b=document.getElementById('logout');b.disabled=true;b.textContent='로그아웃 중...';try{if(user)await presence(false);const {error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.replace('/')}catch(e){b.disabled=false;b.textContent='로그아웃';say('로그아웃 실패: '+e.message)}};
 document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hidden){if(active)leaveShift(true);presence(false)}else{presence(true);loadAll().catch(e=>say(e.message))}});
 window.addEventListener('pagehide',()=>{if(user){try{fetch(SUPABASE_URL+'/rest/v1/rpc/set_factory_presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_online:false})})}catch(e){}if(session?.id){try{fetch(SUPABASE_URL+'/rest/v1/rpc/leave_work_session',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(authToken||'')},body:JSON.stringify({p_session_id:session.id})})}catch(e){}}}});
