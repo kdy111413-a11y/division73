@@ -94,6 +94,47 @@ main{max-width:520px;padding:8px 12px 24px}
 .tutorial-actions{display:flex;gap:8px;margin-top:18px}
 .tutorial-actions button{flex:1;padding:11px 8px;font-size:13px}
 .tutorial-actions .secondary{background:#2b3d49}
+
+/* Unified Division 73 industrial visual language */
+:root{--bg:#0a1117;--panel:#141f27;--line:#354752;--gold:#c9a46a;--muted:#91a2aa;--green:#76b69a}
+body{background:radial-gradient(ellipse at 50% -20%,#26343c 0,#0b1319 55%,#080e13 100%);color:#e4e9e9}
+.panel,.stat,.recipe-card,.recipe-tool,.recipe-owned,.worker-card,.log-list,.upgrade{background:linear-gradient(145deg,#19262e,#111a21);border:1px solid #3b4b54;box-shadow:inset 0 1px #ffffff08,0 8px 22px #0003}
+.panel{border-radius:12px}
+button{background:linear-gradient(180deg,#d2b17b,#a98752);color:#151b1e;border:1px solid #e1c38e;border-radius:7px;box-shadow:inset 0 1px #fff5,0 3px 0 #715b3d;font-weight:800}
+button:active{transform:translateY(2px);box-shadow:inset 0 1px #fff3,0 1px 0 #715b3d}
+.secondary,.bottom-nav button{background:linear-gradient(180deg,#26343c,#1a252c);color:#d8e0e2;border:1px solid #465862;box-shadow:inset 0 1px #ffffff0b}
+.hud{background:#0d171eee;border-color:#354650}.hud-stat{background:linear-gradient(145deg,#1c2a33,#111b22);border-color:#3d4d56;border-radius:7px}
+.shift-card{background:linear-gradient(135deg,#25343c,#121c23);border:1px solid #53636b;border-radius:9px}
+.factory{height:174px;border-radius:9px;border:1px solid #50616a;background:linear-gradient(180deg,#283841 0 56%,#1b282f 56% 100%);box-shadow:inset 0 0 35px #0008}
+.factory:before{content:'DIVISION 73  /  PRODUCTION FLOOR';position:absolute;top:12px;left:13px;font-size:9px;letter-spacing:.18em;color:#c5a775;font-weight:800}
+.factory:after{content:'';position:absolute;left:0;right:0;top:45px;height:1px;background:#ffffff18;box-shadow:0 12px #ffffff0a,0 24px #ffffff0a}
+.belt{height:16px;bottom:35px;background:repeating-linear-gradient(90deg,#53636b 0 22px,#73828a 22px 25px);border-top:2px solid #9ba8ac;border-bottom:2px solid #26353c}
+.station{border:4px solid #788991;border-radius:5px;background:linear-gradient(145deg,#53656d,#293941);box-shadow:inset 0 0 0 4px #1a272e,0 7px 0 #111b20}
+.station:before{content:'ASSEMBLY UNIT';left:3px;top:26px;font-size:8px;letter-spacing:.08em;color:#e1c28c}
+.item{width:22px;height:22px;border-radius:3px;background:linear-gradient(145deg,#c6a36a,#6e5738);box-shadow:inset -4px -4px #463824;border:1px solid #e0bd80}
+.item:nth-child(2){background:linear-gradient(145deg,#91a6ad,#425861);box-shadow:inset -4px -4px #2b3c44}.item:nth-child(3){background:linear-gradient(145deg,#879f91,#3f5d50);box-shadow:inset -4px -4px #293f35}
+.desk{height:260px;border:1px solid #65747a;border-radius:9px;background:linear-gradient(180deg,#263740 0 53%,#45545a 53% 57%,#252f34 57% 100%);box-shadow:inset 0 0 45px #0008,0 8px 24px #0005}
+.desk:before{content:'WORKBENCH  /  MANUAL ASSEMBLY';color:#d0b17b;letter-spacing:.18em;font-weight:800}
+.desk:after{content:'';position:absolute;left:0;right:0;bottom:0;height:15px;background:repeating-linear-gradient(90deg,#182329 0 18px,#26363e 18px 21px);border-top:1px solid #75838a;pointer-events:none}
+.desk-hint{color:#d1dcdf;text-shadow:0 1px 3px #000;font-weight:600}
+.part{width:58px;height:58px;border-radius:7px;background:linear-gradient(145deg,#9aa9ad,#45565e);border:1px solid #d1d9d8;box-shadow:inset 0 1px #fff8,inset -6px -7px 0 #26363e,0 6px 0 #172329,0 10px 14px #0008;color:#18252b;gap:2px}
+.part small{font-size:9px;letter-spacing:.02em;color:#1c2a30;text-shadow:0 1px #fff7}
+.part.merged{width:82px;height:62px;border-radius:6px;background:linear-gradient(145deg,#d0b27e,#755d3d);border-color:#ead2a4;box-shadow:inset 0 1px #fff8,0 0 0 2px #927449,0 7px 0 #342b20,0 0 18px #c9a46a55;color:#241d13}
+.part.finished{width:112px;height:76px;border-radius:8px;background:linear-gradient(145deg,#c3d1c8,#638779);border:1px solid #d8e6d9;box-shadow:inset 0 1px #fff8,0 0 0 2px #557a69,0 7px 0 #233c33,0 0 25px #82b89a55;color:#1d3028}
+.item-icon{display:block;width:32px;height:32px;color:#23353c;filter:drop-shadow(0 1px 0 #ffffff66)}
+.part.merged .item-icon{color:#302414}.part.finished .item-icon{width:42px;height:42px;color:#233d31}
+.recipe-flow{gap:7px}.recipe-token{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;background:linear-gradient(145deg,#263840,#1b292f);border:1px solid #52636a;border-radius:6px;color:#e0e6e5}
+.recipe-token .item-icon{color:#d3b57e;filter:none}.recipe-token small{font-size:11px;font-weight:700}
+.recipe-flow b{color:#c9a46a}.recipe-flow strong{background:transparent;border:0;color:#e5c995}
+.recipe-card{border-radius:8px}.recipe-name{letter-spacing:.02em}
+.worker-avatar{border-radius:6px;background:linear-gradient(145deg,#354851,#1b2a31);border:1px solid #65767b;color:#d1b47f}
+.worker-avatar .item-icon{color:#d1b47f}
+.notice{background:#111c22;border:1px solid #34454d;border-radius:7px;color:#aab8bc}
+.bottom-nav{background:#0d171df5;border-top:1px solid #41515a}.bottom-nav button.active{background:#2d3b40;color:#e5c995;border-color:#9b835e}
+.recipe-draw-panel,.tutorial-card{border-radius:10px;background:linear-gradient(145deg,#1e2d35,#10191f);border-color:#69787b}
+.recipe-draw-orb{border-radius:12px;background:linear-gradient(145deg,#9d8155,#344650 60%,#18252c);border:1px solid #d5b67c;box-shadow:0 0 30px #c9a46a44,inset 0 0 20px #fff2}
+.tutorial-emoji{display:none}
+@media(max-width:390px){.part{width:52px;height:52px}.recipe-token{padding:6px}.recipe-token .item-icon{width:21px;height:21px}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script></head><body>
 <div id="loadingOverlay" class="loading-overlay" aria-live="polite"><div class="loading-spinner"></div><div class="loading-title" id="loadingTitle">접속 중...</div><div class="loading-sub" id="loadingSub">잠시만 기다려 주세요.</div></div>
 <header style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="tag">WORK TOGETHER, GROW TOGETHER.</div><h1>DIVISION 73</h1><div class="muted small">공장은 함께 움직이고, 성장은 함께 나눕니다.</div></div><div style="display:flex;gap:6px"><button id="openTutorial" class="secondary" style="padding:9px 10px;font-size:12px;white-space:nowrap">도움말</button><button id="logout" class="secondary" style="padding:9px 12px;font-size:12px;white-space:nowrap">로그아웃</button></div></header>
@@ -249,7 +290,7 @@ function draw(){
 async function getProfileNames(ids){if(!ids.length)return {};const {data,error}=await db.from('profiles').select('user_id,username,player_level').in('user_id',ids);if(error)throw error;return Object.fromEntries(data.map(p=>[p.user_id,p]))}
 function drawWorkers(rows,names){
  $('workerCount').textContent=rows.length+' / 3';
- $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);const task=workerRecipeDefs[s.assigned_recipe_key]?.name||'등록 레시피 확인 중';return '<div class="worker-card"><div class="worker-avatar">👷</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">📋 '+esc(task)+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div style="text-align:right"><div class="worker-time" data-start="'+s.started_at+'">'+duration(s.started_at)+'<small>근무 경과</small></div><button class="kick-btn" data-kick="'+s.id+'">추방</button></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
+ $('workerList').innerHTML=rows.length?rows.map(s=>{let p=names[s.worker_id]||{},st=Number(s.assembly_stage||0);const task=workerRecipeDefs[s.assigned_recipe_key]?.name||'등록 레시피 확인 중';return '<div class="worker-card"><div class="worker-avatar">'+iconSvg('worker',24)+'</div><div><div class="worker-name">'+esc(p.username||'작업자')+' <span class="small" style="color:var(--green)">● 작업 중</span></div><div class="worker-task">📋 '+esc(task)+'<br>완제품 '+fmt(s.production_count)+'개 생산</div></div><div style="text-align:right"><div class="worker-time" data-start="'+s.started_at+'">'+duration(s.started_at)+'<small>근무 경과</small></div><button class="kick-btn" data-kick="'+s.id+'">추방</button></div></div>'}).join(''):'<div class="notice">현재 접속한 작업자가 없습니다.</div>';
 }
 function drawLogs(rows,names){
  $('entryLogs').innerHTML=rows.length?rows.slice(0,10).map(s=>{let p=names[s.worker_id]||{},label=s.status==='active'?'입장 · 작업 중':s.status==='left'?'퇴장 · 정산 완료':s.status==='kicked'?'추방 · 정산 완료':s.status==='completed'?'근무 종료':'연결 종료';return '<div class="log-item"><div class="log-time">'+new Date(s.started_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</div><div class="log-desc">'+esc(p.username||'작업자')+' '+label+'<span>생산 '+fmt(s.production_count)+'개 · 매출 '+fmt(s.gross_revenue)+' C</span></div></div>'}).join(''):'<div class="notice">아직 입장 기록이 없습니다.</div>';
@@ -360,24 +401,41 @@ $('extend').onclick=async()=>{if(!session)return;const {error}=await db.rpc('ext
 $('workerList').addEventListener('click',async e=>{const b=e.target.closest('[data-kick]');if(!b)return;const id=b.dataset.kick;if(!confirm('이 작업자를 추방할까요? 지금까지의 급여는 정산됩니다.'))return;b.disabled=true;b.textContent='처리중...';try{const {data,error}=await db.rpc('kick_worker',{p_session_id:id});if(error)throw error;await loadAll();say('작업자를 추방하고 급여 '+fmt(data.worker_payout)+' C를 정산했습니다.')}catch(err){say('추방 실패: '+err.message);b.disabled=false;b.textContent='추방'}});
 
 const workerRecipeDefs={
- gear_basic:{name:'톱니 제작',stage:1,components:[],product:'⚙️',productName:'톱니'},
- screw_basic:{name:'나사 제작',stage:1,components:[],product:'🔩',productName:'나사'},
- plate_basic:{name:'금속판 제작',stage:1,components:[],product:'▰',productName:'금속판'},
- bearing_assembly:{name:'베어링 제작',stage:2,components:['plate_basic','gear_basic','screw_basic'],product:'🔘',productName:'베어링'},
- pulley_assembly:{name:'도르래 제작',stage:2,components:['gear_basic','screw_basic','gear_basic'],product:'🛞',productName:'도르래'},
- hinge_assembly:{name:'경첩 제작',stage:2,components:['plate_basic','screw_basic','screw_basic'],product:'🦾',productName:'경첩'}
+ gear_basic:{name:'톱니 제작',stage:1,components:[],product:'⚙️',productKey:'gear_basic',productName:'톱니'},
+ screw_basic:{name:'나사 제작',stage:1,components:[],product:'🔩',productKey:'screw_basic',productName:'나사'},
+ plate_basic:{name:'금속판 제작',stage:1,components:[],product:'▰',productKey:'plate_basic',productName:'금속판'},
+ bearing_assembly:{name:'베어링 제작',stage:2,components:['plate_basic','gear_basic','screw_basic'],product:'🔘',productKey:'bearing_assembly',productName:'베어링'},
+ pulley_assembly:{name:'도르래 제작',stage:2,components:['gear_basic','screw_basic','gear_basic'],product:'🛞',productKey:'pulley_assembly',productName:'도르래'},
+ hinge_assembly:{name:'경첩 제작',stage:2,components:['plate_basic','screw_basic','screw_basic'],product:'🦾',productKey:'hinge_assembly',productName:'경첩'}
 };
 const componentCatalog={
  plate_basic:{icon:'▰',label:'금속판'},
  gear_basic:{icon:'⚙️',label:'톱니'},
  screw_basic:{icon:'🔩',label:'나사'}
 };
+const iconSvg=(key,size=34)=>{
+ const p={
+ iron:'<path d="M13 10h29l9 9v26H13zM13 19h29l9-9M22 27h19M22 35h19"/>',
+ gear_mold:'<path d="M26 5h12l2 7 6 3 7-2 6 10-5 5v7l5 5-6 10-7-2-6 3-2 7H26l-2-7-6-3-7 2-6-10 5-5v-7l-5-5 6-10 7 2 6-3z"/><circle cx="32" cy="32" r="11"/><circle cx="32" cy="32" r="4"/>',
+ screw_mold:'<path d="M20 10h24v12H20zM26 22v29h12V22M20 15h24M26 29h12M26 36h12M26 43h12"/>',
+ gear_basic:'<path d="M27 6h10l2 7 6 3 6-2 6 9-5 5v8l5 5-6 9-6-2-6 3-2 7H27l-2-7-6-3-6 2-6-9 5-5v-8l-5-5 6-9 6 2 6-3z"/><circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="3"/>',
+ screw_basic:'<path d="M21 9h22v12H21zM26 21h12v33H26zM21 14h22M26 28h12M26 35h12M26 42h12M26 49h12"/>',
+ plate_basic:'<path d="M10 18l34-7 10 9v26l-34 7-10-9zM10 18l10 9 34-7M20 27v26"/>',
+ bearing_assembly:'<circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="16"/><circle cx="32" cy="32" r="7"/><path d="M32 7v9M32 48v9M7 32h9M48 32h9"/>',
+ pulley_assembly:'<circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="5"/><path d="M32 8v11M32 45v11M8 32h11M45 32h11M15 15l8 8M41 41l8 8M49 15l-8 8M23 41l-8 8"/>',
+ hinge_assembly:'<path d="M15 8h13v48H15zM36 8h13v48H36zM28 16h8v8h-8zM28 28h8v8h-8zM28 40h8v8h-8z"/><circle cx="21.5" cy="17" r="2"/><circle cx="42.5" cy="47" r="2"/>',
+ worker:'<circle cx="32" cy="19" r="10"/><path d="M15 55c1-13 7-20 17-20s16 7 17 20zM18 17h28M22 10l4-5h12l4 5"/>'
+ };
+ return '<svg class="item-icon" viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+(p[key]||p.iron)+'</g></svg>';
+};
+const recipeIcon=(key,label)=>'<span class="recipe-token">'+iconSvg(key,25)+'<small>'+label+'</small></span>';
+
 let partsDone=0,partBusy=false,drag=null,partEls=[],componentEls=[],toolEls=[],craftIndex=0,workPhase='craft';
 function activeRecipe(){return session?.assigned_recipe_key?workerRecipeDefs[session.assigned_recipe_key]||null:null}
 function setRecipe(){
  const r=activeRecipe();
  if(!r){$('recipeName').textContent='출근 후 레시피 배정';$('recipeFlow').textContent='공장 주인이 등록한 레시피가 여기에 표시됩니다.';}
- else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?(session.assigned_recipe_key==='gear_basic'?'<span>🧱 철</span><b>+</b><span>⚙️ 톱니 틀</span>':session.assigned_recipe_key==='screw_basic'?'<span>🧱 철</span><b>+</b><span>🔩 나사 틀</span>':'<span>🧱 철</span><b>+</b><span>🧱 철</span>'):r.components.map(k=>'<span>'+(componentCatalog[k]?.icon||'□')+' '+(componentCatalog[k]?.label||k)+'</span>').join('<b>+</b>'))+'<b>→</b><strong>'+r.product+' '+r.productName+'</strong>';}
+ else{$('recipeName').textContent=r.name;$('recipeFlow').innerHTML=(r.stage===1?(session.assigned_recipe_key==='gear_basic'?'<span>🧱 철</span><b>+</b><span>⚙️ 톱니 틀</span>':session.assigned_recipe_key==='screw_basic'?'<span>🧱 철</span><b>+</b><span>🔩 나사 틀</span>':'<span>🧱 철</span><b>+</b><span>🧱 철</span>'):r.components.map(k=>recipeIcon(k,componentCatalog[k]?.label||k)).join('<b>+</b>'))+'<b>→</b>'+recipeIcon(r.productKey,r.productName);}
  $('recipeCard').classList.remove('recipe-enter');void $('recipeCard').offsetWidth;$('recipeCard').classList.add('recipe-enter');
 }
 function bindPartEvents(el){
@@ -387,7 +445,7 @@ function bindPartEvents(el){
  el.addEventListener('pointercancel',()=>{drag=null;el.classList.remove('dragging')});
 }
 function addPart(material,icon,label,left,top,extraClass=''){
- const el=document.createElement('div');el.className='part '+extraClass;el.dataset.material=material;el.style.left=left+'px';el.style.top=top+'px';el.innerHTML='<span>'+icon+'</span><small>'+label+'</small>';$('parts').appendChild(el);bindPartEvents(el);return el;
+ const el=document.createElement('div');el.className='part '+extraClass;el.dataset.material=material;el.style.left=left+'px';el.style.top=top+'px';el.innerHTML=iconSvg(material,32)+'<small>'+label+'</small>';$('parts').appendChild(el);bindPartEvents(el);return el;
 }
 function spawnCraftMaterials(key){
  const iron=addPart('iron','🧱','철',18,76,'rolling');
@@ -416,7 +474,7 @@ function resetParts(){
 function spark(x,y){let d=$('desk').getBoundingClientRect(),s=document.createElement('i');s.className='spark';s.style.left=x-d.left+'px';s.style.top=y-d.top+'px';s.style.right='auto';$('fx').appendChild(s);setTimeout(()=>s.remove(),600)}
 async function completeProduct(){
  const r=activeRecipe();if(!r){partBusy=false;say('공장에서 등록한 레시피를 불러오지 못했습니다.');return;}
- partBusy=true;const el=document.createElement('div');el.className='part finished';el.innerHTML='<span>'+r.product+'</span><small>'+r.productName+'</small>';el.style.left='calc(50% - 59px)';el.style.top='112px';$('parts').appendChild(el);
+ partBusy=true;const el=document.createElement('div');el.className='part finished';el.innerHTML=iconSvg(r.productKey,42)+'<small>'+r.productName+'</small>';el.style.left='calc(50% - 59px)';el.style.top='112px';$('parts').appendChild(el);
  $('deskProgress').textContent='완제품 조립 완료 · '+r.productName;$('deskHint').textContent=r.productName+' 제작 성공! 서버에 최종 제품 생산을 기록합니다.';spark(el.getBoundingClientRect().left+el.offsetWidth/2,el.getBoundingClientRect().top+el.offsetHeight/2);
  try{const {data,error}=await db.rpc('record_production_click');if(error)throw error;production=data.session_quantity;sales=data.session_gross;level=data.player_level;factoryLevel=data.factory_level;xp=data.factory_xp;const fx=document.createElement('div');fx.className='money-fx';fx.textContent='+'+fmt(data.gross_added)+' C';$('fx').appendChild(fx);setTimeout(()=>fx.remove(),1000);await loadAll();say(r.productName+' 제작 완료 · 생산 '+data.quantity_added+'개 · 매출 '+fmt(data.gross_added)+' C');setTimeout(()=>resetParts(),1100)}
  catch(e){partBusy=false;say('생산 저장 실패: '+e.message)}
