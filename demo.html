@@ -364,8 +364,8 @@ const workerRecipeDefs={
  screw_basic:{name:'나사 제작',stage:1,components:[],product:'🔩',productName:'나사'},
  plate_basic:{name:'금속판 제작',stage:1,components:[],product:'▰',productName:'금속판'},
  bearing_assembly:{name:'베어링 제작',stage:2,components:['plate_basic','gear_basic','screw_basic'],product:'🔘',productName:'베어링'},
- pulley_assembly:{name:'도르래 제작',stage:2,components:['gear_basic','screw_basic'],product:'🛞',productName:'도르래'},
- hinge_assembly:{name:'경첩 제작',stage:2,components:['plate_basic','screw_basic'],product:'🦾',productName:'경첩'}
+ pulley_assembly:{name:'도르래 제작',stage:2,components:['gear_basic','screw_basic','gear_basic'],product:'🛞',productName:'도르래'},
+ hinge_assembly:{name:'경첩 제작',stage:2,components:['plate_basic','screw_basic','screw_basic'],product:'🦾',productName:'경첩'}
 };
 const componentCatalog={
  plate_basic:{icon:'▰',label:'금속판'},
